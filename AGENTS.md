@@ -6,8 +6,8 @@
 
 | 组件 | 作用 | GitHub Release 标签规则 | 当前版本 | 是否需要管理员权限 |
 |---|---|---|---|---|
-| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel） | 最新非草稿 `cli-v*` | `cli-v1.1.0` | 否 |
-| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、汇报阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.0` | 否 |
+| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel；含通用落图、端子反绘与 PLC 点表） | 最新非草稿 `cli-v*` | `cli-v1.1.1` | 否 |
+| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、执行硬停点/阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.1` | 否 |
 | **AutoCAD 离线插件**（`CadSkills-*-AutoCAD2020-2026-x64.exe`） | AutoCAD 2020（R23.1）/ 2026（R25.1）顶部「CAD技能」离线菜单（WiX 安装包） | 最新非草稿 `vX.Y.Z`（不含 `cli-` 前缀） | `v1.13.16` | **是（UAC）** |
 
 - 仓库 API：`https://api.github.com/repos/dufangzhao/cad-skills-release/releases?per_page=30`
@@ -38,7 +38,7 @@
 
 按速度与环境二选一：
 
-1. **优先（本机有 `uv` 时，Wheel 仅 ~650 KB，最快）**：
+1. **优先（本机有 `uv` 时，Wheel 仅 ~800 KB，最快）**：
    - 从最新 `cli-v*` Release 下载 `cad_skill_cli-<ver>-py3-none-any.whl` 与 `SHA256SUMS.txt`，校验 SHA-256 后执行：
      ```powershell
      uv tool install --python 3.12 --force .\cad_skill_cli-<ver>-py3-none-any.whl
@@ -87,7 +87,7 @@
 
 依次检查并向用户汇报简洁中文结果：
 
-1. **CLI**：运行 `cad-skill-cli --version` 与 `cad-skill-cli status --json`，汇报版本号、命令实际路径、`active_autocad_com` 与 `autocad_console` 探测结果（若 AutoCAD 正在运行可顺便运行 `cad-skill-cli cad active --json`）。
-2. **Skill**：运行 `cad-skill-cli skill list`，确认目标目录下存在 `cad-assistant\SKILL.md` 与 `cad-rule-maintainer\SKILL.md`；提醒用户如有需要重启 AI 客户端使新 Skill 生效。
+1. **CLI**：运行 `cad-skill-cli --version` 与 `cad-skill-cli status --json`，汇报版本号、命令实际路径、`active_autocad_com`、`autocad_console` 与 `native_dwg_renderer` 探测结果（若 AutoCAD 正在运行可顺便运行 `cad-skill-cli cad active --json`，核对结构化 `state` 与 `hresult`）。
+2. **Skill**：运行 `cad-skill-cli skill list`，确认目标目录下存在 `cad-assistant\SKILL.md`（含 `references\command-recipes.md`，共 5 个文件）与 `cad-rule-maintainer\SKILL.md`（共 2 个文件）；提醒用户如有需要重启 AI 客户端使新 Skill 生效。
 3. **插件**（如本次安装了插件）：确认 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle\PackageContents.xml` 中的 `AppVersion`、`Contents\CadSkills.dll`（2020）和 `Contents\CadSkills.2026.dll`（2026）已就位；提醒用户重启 AutoCAD 打开图纸确认顶部「CAD技能」菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
    - 如实说明：`v1.13.16` 的 AutoCAD 2020 / 2026 桌面端实机安装与界面交互请以本机实际打开验证为准。

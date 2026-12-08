@@ -4,8 +4,8 @@
 
 | 组件 | 适用场景 | 当前版本 | 下载 / 位置 |
 |---|---|---|---|
-| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel） | **`cli-v1.1.0`** | [cli-v1.1.0 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) |
-| **内置 AI Skill** | `cad-assistant`（总控排障）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.0`** | 随 CLI 内置 · [`skills/`](skills/) |
+| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.1`** | [cli-v1.1.1 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
+| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.1`** | 随 CLI 内置 · [`skills/`](skills/) |
 | **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.16`** | [v1.13.16 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 
 ---
@@ -54,7 +54,7 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
   $env:CAD_SKILL_CLI_SKILL_TARGET="$env:USERPROFILE\.config\magpie\library\skills"; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 
   # 复用本地已下载的单文件 EXE（免重复下载 ~34 MB）：
-  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.0-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
+  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.1-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
   ```
 
 ### 方式 B：已装 `uv` 或 `Scoop`（下载更快）
@@ -62,28 +62,28 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
 > 注意：`uv` / `Scoop` 只安装 CLI，需**紧接着执行第二行** `cad-skill-cli skill install` 配置 Skill。
 
 ```powershell
-# uv（推荐，包体仅 ~650 KB；升级加 --force）：
-uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.0/cad_skill_cli-1.1.0-py3-none-any.whl
+# uv（推荐，包体仅 ~800 KB；升级加 --force）：
+uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.1/cad_skill_cli-1.1.1-py3-none-any.whl
 cad-skill-cli skill install --client codex --overwrite    # 或 claude / agents / --target <你的skills目录>
 
 # Scoop（免 Python）：
-scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.0/cad-skill-cli.json
+scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.1/cad-skill-cli.json
 cad-skill-cli skill install --client codex --overwrite
 ```
 
 ### 方式 C：离线手动下载
 
-从 [cli-v1.1.0 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) 下载：
+从 [cli-v1.1.1 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) 下载：
 
-- **单文件 EXE**（`cad-skill-cli-1.1.0-win-x64.exe`）：
+- **单文件 EXE**（`cad-skill-cli-1.1.1-win-x64.exe`）：
   > **注意**：这是**命令行可执行程序，不是双击安装向导**。请勿直接双击（不带参数运行会输出 `the following arguments are required: domain`）。请在 PowerShell 中带参数运行，或通过上方 `install.ps1` 自动配置全局命令。
   ```powershell
-  .\cad-skill-cli-1.1.0-win-x64.exe --help
-  .\cad-skill-cli-1.1.0-win-x64.exe status --json
+  .\cad-skill-cli-1.1.1-win-x64.exe --help
+  .\cad-skill-cli-1.1.1-win-x64.exe status --json
   ```
-- **Wheel**（`cad_skill_cli-1.1.0-py3-none-any.whl`，需 Python 3.12+）：
+- **Wheel**（`cad_skill_cli-1.1.1-py3-none-any.whl`，需 Python 3.12+）：
   ```powershell
-  uv tool install .\cad_skill_cli-1.1.0-py3-none-any.whl
+  uv tool install .\cad_skill_cli-1.1.1-py3-none-any.whl
   cad-skill-cli skill install --client codex --overwrite
   ```
 
@@ -113,7 +113,8 @@ cad-skill-cli skill install --client codex --overwrite
 
 ### 常用中文提问示例（搭配 AI 客户端）
 - “帮我检查当前打开的 AutoCAD 选区，把框选的端子图导出成 Excel。”
-- “根据这份分柜端子表汇总 KB 端子表并推导电缆表。”
+- “根据这份分柜端子表汇总 KB 端子表、反绘动态块端子图并准备落图预览。”
+- “根据我当前框选的接点图生成 PLC 点表图，落图后做一次回读核验。”
 - “把这几张 DWG 图纸和端子/电缆 Excel 做一次跨表审图，生成离线 HTML 报告。”
 
 ### 常用命令行示例
@@ -121,7 +122,12 @@ cad-skill-cli skill install --client codex --overwrite
 cad-skill-cli status --json
 cad-skill-cli cad active --json
 cad-skill-cli terminal export --from-active --output .\输出\端子表.xlsx
-cad-skill-cli terminal summary --input .\输出\端子表.xlsx --output .\输出\KB端子表.xlsx
+cad-skill-cli terminal summary --input .\输出\端子表.xlsx --output .\输出\KB端子表.xlsx --draw .\输出\KB端子图.dwg
+cad-skill-cli plc prepare --from-active selected --output .\输出\plc-prepared.json
+cad-skill-cli plc generate --prepared .\输出\plc-prepared.json --output .\输出\PLC点表.dxf --place insert
+cad-skill-cli plc verify --generated .\输出\PLC点表.dxf --from-active modelspace --before-handseed <HEX>
+cad-skill-cli cad place --input .\输出\KB端子图.dwg --mode insert
+cad-skill-cli cad place-check --before-handseed <HEX> --require-placed
 cad-skill-cli cable derive --input .\输出\端子表.xlsx --output .\输出\电缆表.xlsx
 cad-skill-cli review run --dxf .\图纸.dwg --excel .\输出\端子表.xlsx --output .\输出\审图报告
 cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project

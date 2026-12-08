@@ -7,7 +7,7 @@
 #   $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 #
 # Optional environment variables:
-#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.0 or cli-v1.1.0)
+#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.1 or cli-v1.1.1)
 #   CAD_SKILL_CLI_LOCAL_EXE             Install CLI from an already-downloaded local EXE
 #   CAD_SKILL_CLI_INSTALL_DIR           Override CLI bin directory (default: %LOCALAPPDATA%\CadSkillCli\bin)
 #   CAD_SKILL_CLI_NO_PATH               Set to 1 to skip updating User PATH
