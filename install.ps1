@@ -7,7 +7,7 @@
 #   $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 #
 # Optional environment variables:
-#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.1 or cli-v1.1.1)
+#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.2 or cli-v1.1.2)
 #   CAD_SKILL_CLI_LOCAL_EXE             Install CLI from an already-downloaded local EXE
 #   CAD_SKILL_CLI_INSTALL_DIR           Override CLI bin directory (default: %LOCALAPPDATA%\CadSkillCli\bin)
 #   CAD_SKILL_CLI_NO_PATH               Set to 1 to skip updating User PATH
@@ -15,7 +15,7 @@
 #   CAD_SKILL_CLI_SKILL_CLIENT          Comma-separated client names: codex,claude,agents
 #   CAD_SKILL_CLI_SKILL_TARGET          Semicolon-separated custom skills directories
 #   CAD_SKILL_CLI_WITH_PLUGIN           Set to 1 to also download and install the AutoCAD plugin EXE
-#   CAD_SKILL_CLI_PLUGIN_VERSION        Pin plugin release (e.g. 1.13.16 or v1.13.16)
+#   CAD_SKILL_CLI_PLUGIN_VERSION        Pin plugin release (e.g. 1.13.17 or v1.13.17)
 #   CAD_SKILL_CLI_PLUGIN_DOWNLOAD_ONLY  Set to 1 to download & verify plugin EXE without launching it
 #   CAD_SKILL_CLI_PLUGIN_DIR            Directory to save downloaded plugin EXE (default: %USERPROFILE%\Downloads)
 

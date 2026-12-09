@@ -4,9 +4,9 @@
 
 | 组件 | 适用场景 | 当前版本 | 下载 / 位置 |
 |---|---|---|---|
-| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.1`** | [cli-v1.1.1 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
-| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.1`** | 随 CLI 内置 · [`skills/`](skills/) |
-| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.16`** | [v1.13.16 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
+| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.2`** | [cli-v1.1.2 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
+| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.2`** | 随 CLI 内置 · [`skills/`](skills/) |
+| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.17`** | [v1.13.17 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 
 ---
 
@@ -53,8 +53,8 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
   # 指定自定义技能目录（如 Magpie 真实库目录，多目录用 ; 分隔）：
   $env:CAD_SKILL_CLI_SKILL_TARGET="$env:USERPROFILE\.config\magpie\library\skills"; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 
-  # 复用本地已下载的单文件 EXE（免重复下载 ~34 MB）：
-  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.1-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
+  # 复用本地已下载的单文件 EXE（免重复下载）：
+  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.2-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
   ```
 
 ### 方式 B：已装 `uv` 或 `Scoop`（下载更快）
@@ -62,28 +62,28 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
 > 注意：`uv` / `Scoop` 只安装 CLI，需**紧接着执行第二行** `cad-skill-cli skill install` 配置 Skill。
 
 ```powershell
-# uv（推荐，包体仅 ~800 KB；升级加 --force）：
-uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.1/cad_skill_cli-1.1.1-py3-none-any.whl
+# uv（推荐，包体仅 ~820 KB；升级加 --force）：
+uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.2/cad_skill_cli-1.1.2-py3-none-any.whl
 cad-skill-cli skill install --client codex --overwrite    # 或 claude / agents / --target <你的skills目录>
 
 # Scoop（免 Python）：
-scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.1/cad-skill-cli.json
+scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.2/cad-skill-cli.json
 cad-skill-cli skill install --client codex --overwrite
 ```
 
 ### 方式 C：离线手动下载
 
-从 [cli-v1.1.1 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) 下载：
+从 [cli-v1.1.2 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) 下载：
 
-- **单文件 EXE**（`cad-skill-cli-1.1.1-win-x64.exe`）：
+- **单文件 EXE**（`cad-skill-cli-1.1.2-win-x64.exe`）：
   > **注意**：这是**命令行可执行程序，不是双击安装向导**。请勿直接双击（不带参数运行会输出 `the following arguments are required: domain`）。请在 PowerShell 中带参数运行，或通过上方 `install.ps1` 自动配置全局命令。
   ```powershell
-  .\cad-skill-cli-1.1.1-win-x64.exe --help
-  .\cad-skill-cli-1.1.1-win-x64.exe status --json
+  .\cad-skill-cli-1.1.2-win-x64.exe --help
+  .\cad-skill-cli-1.1.2-win-x64.exe status --json
   ```
-- **Wheel**（`cad_skill_cli-1.1.1-py3-none-any.whl`，需 Python 3.12+）：
+- **Wheel**（`cad_skill_cli-1.1.2-py3-none-any.whl`，需 Python 3.12+）：
   ```powershell
-  uv tool install .\cad_skill_cli-1.1.1-py3-none-any.whl
+  uv tool install .\cad_skill_cli-1.1.2-py3-none-any.whl
   cad-skill-cli skill install --client codex --overwrite
   ```
 
@@ -93,12 +93,12 @@ cad-skill-cli skill install --client codex --overwrite
 
 同一离线 EXE 内含 **AutoCAD 2020（R23.1）** 与 **AutoCAD 2026（R25.1）** 两套宿主组件与共享离线引擎，无需额外配置 Python。
 
-> 说明：`v1.13.16` 为双版本测试包（未签名 `NotSigned`），已完成冻结引擎、双宿主编译与 AutoCAD 2020 隔离 Core Console 验收；AutoCAD 2020 与 2026 桌面端实机安装及界面交互操作待验收。
+> 说明：`v1.13.17` 为双版本离线包（未签名 `NotSigned`，`Medium` 完整性），已完成全插件关系化识别升级、冻结引擎、双宿主编译与 AutoCAD 2020 隔离 Core Console 验收；AutoCAD 2026 Core Console 及 2020 / 2026 桌面端实机安装与交互待验收。
 
 ### 安装与升级
 
 1. 保存当前图纸并**完全退出 AutoCAD**。
-2. 从 [v1.13.16 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) 下载并**双击** `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
+2. 从 [v1.13.17 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) 下载并**双击** `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
 3. 重新启动 AutoCAD 并打开图纸，顶部菜单栏自动显示 **CAD技能** 菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
 
 ### 常用菜单入口

@@ -11,6 +11,8 @@ description: 维护独立 CAD Skill CLI 的项目或个人 Markdown 规则包。
 
 回读规则效果时，可将明文 DWG 直接作为 `--input`。Windows 活动图纸可通过 `cad active --json` 检查，再用 `--from-active --snapshot-out <快照.dxf>` 留存可复核图纸。验证还可采用 MCP 选区 JSON、明文 DXF 或业务 Excel。活动读图建议显式指定项目规则目录或把快照置于项目内，以便加载同一层规则。
 
+CLI 1.1.2 审图按可见表头识别工作簿。遇到业务字段列缺失或表头重复时，先按回执核对可见列和字段归属。电缆图格线残缺时，回执可保留已识别的表头证据。
+
 ## 四步闭环
 
 1. **查看生效规则。** 独立安装 CLI 后可直接运行 `cad-skill-cli`。从源码运行时，在 `cad-skill-cli/` 目录用 `python -B -m cli.main` 替换命令前缀。新建空包时先执行第一条。将 `../项目/.cadskills-rules` 替换为实际包路径。个人包初始化用 `--scope user`，查看、验证用 `--user-rules`。项目自动发现时，用 `--input` 指向实际业务输入。两层同时参与业务运行时，查看和验证使用同样的规则选择选项。
