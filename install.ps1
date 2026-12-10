@@ -97,7 +97,7 @@ function Install-CadSkillCli {
     }
 
     function Get-ReleaseList {
-        $releasesRaw = Invoke-RestMethod -Uri "$apiBase/releases?per_page=30" -Headers $headers -TimeoutSec 30
+        $releasesRaw = Invoke-RestMethod -Uri "$apiBase/releases?per_page=100" -Headers $headers -TimeoutSec 30
         return @($releasesRaw | ForEach-Object { $_ })
     }
 
@@ -361,7 +361,8 @@ function Install-CadSkillCli {
                     $cachedReleases = Get-ReleaseList
                 }
                 $pCandidates = @($cachedReleases | Where-Object {
-                    $_.tag_name -match '^v\d+\.\d+\.\d+$' -and -not $_.draft -and -not $_.prerelease
+                    $_.tag_name -match '^v\d+\.\d+\.\d+$' -and -not $_.draft -and -not $_.prerelease -and
+                    (@($_.assets | Where-Object { $_.name -match '^CadSkills-.+-x64\.exe$' }).Count -gt 0)
                 })
                 if ($pCandidates.Count -eq 0) {
                     throw "No published AutoCAD plugin release (vX.Y.Z) found in $repo."

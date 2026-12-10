@@ -137,3 +137,14 @@ cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project
 - **升级 CLI + Skill**：重新执行同一行 `irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex`（若用 `uv`，追加 `--force` 并重跑 `skill install --overwrite`）。
 - **卸载 CLI**：删除 `%LOCALAPPDATA%\CadSkillCli` 并从用户 `PATH` 中移除即可（若用 `uv`：`uv tool uninstall cad-skill-cli`）；Skill 直接删对应客户端 `skills` 目录下的 `cad-assistant` 和 `cad-rule-maintainer`。
 - **卸载 AutoCAD 插件**：在 Windows「设置 → 应用 → 已安装的应用」中卸载 **CAD Skills**（卸载前先退出 AutoCAD）。
+
+---
+
+## 四、历史版本归档与更新记录
+
+- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.17` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.2` 至 `cli-v1.0.0`）的完整变更说明。
+- **所有历史安装包下载**：见 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)：
+  - `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
+  - `v1.11.3`–`v1.13.9`：AutoCAD 2020 历史 MSI 分发 ZIP（含 `CadSkills-*-x64.msi`、`SHA256.txt`、安装与本版说明）。
+  - `v1.10.2`、`v1.11.2`：早期 AutoCAD 2020 离线 Bundle ZIP。
+  - `cli-v1.0.0`–`cli-v1.1.2`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。
