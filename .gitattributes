@@ -1,0 +1,3 @@
+# Serve the tested installer and bundled skill files byte for byte.
+install.ps1 -text whitespace=cr-at-eol
+skills/**/*.md -text whitespace=cr-at-eol

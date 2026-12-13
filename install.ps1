@@ -7,7 +7,7 @@
 #   $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 #
 # Optional environment variables:
-#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.2 or cli-v1.1.2)
+#   CAD_SKILL_CLI_VERSION               Pin CLI release (e.g. 1.1.9 or cli-v1.1.9)
 #   CAD_SKILL_CLI_LOCAL_EXE             Install CLI from an already-downloaded local EXE
 #   CAD_SKILL_CLI_INSTALL_DIR           Override CLI bin directory (default: %LOCALAPPDATA%\CadSkillCli\bin)
 #   CAD_SKILL_CLI_NO_PATH               Set to 1 to skip updating User PATH
@@ -15,7 +15,7 @@
 #   CAD_SKILL_CLI_SKILL_CLIENT          Comma-separated client names: codex,claude,agents
 #   CAD_SKILL_CLI_SKILL_TARGET          Semicolon-separated custom skills directories
 #   CAD_SKILL_CLI_WITH_PLUGIN           Set to 1 to also download and install the AutoCAD plugin EXE
-#   CAD_SKILL_CLI_PLUGIN_VERSION        Pin plugin release (e.g. 1.13.17 or v1.13.17)
+#   CAD_SKILL_CLI_PLUGIN_VERSION        Pin plugin release (e.g. 1.13.24 or v1.13.24)
 #   CAD_SKILL_CLI_PLUGIN_DOWNLOAD_ONLY  Set to 1 to download & verify plugin EXE without launching it
 #   CAD_SKILL_CLI_PLUGIN_DIR            Directory to save downloaded plugin EXE (default: %USERPROFILE%\Downloads)
 
@@ -262,12 +262,13 @@ function Install-CadSkillCli {
         }
 
         Write-Host ("[5/{0}] Verifying CLI & configuring AI skills..." -f $totalSteps) -ForegroundColor Cyan
-        $verOutput = (& $targetExe --version 2>&1 | Out-String).Trim()
+        # In Windows PowerShell 5.1, merging stderr can turn font warnings into terminating errors.
+        $verOutput = (& $targetExe --version | Out-String).Trim()
         if ($LASTEXITCODE -ne 0) {
             throw "Verification failed ($targetExe --version): $verOutput"
         }
 
-        $statusRaw = (& $targetExe status --json 2>&1 | Out-String).Trim()
+        $statusRaw = (& $targetExe status --json | Out-String).Trim()
         if ($LASTEXITCODE -ne 0) {
             throw "Verification failed ($targetExe status --json): $statusRaw"
         }
@@ -290,7 +291,7 @@ function Install-CadSkillCli {
                             Write-Host ("  [SKIP] {0} skills directory uses symlinks/junctions; skipped overwrite." -f $c) -ForegroundColor Yellow
                             continue
                         }
-                        $skillOut = (& $targetExe skill install --client $c --overwrite 2>&1 | Out-String).Trim()
+                        $skillOut = (& $targetExe skill install --client $c --overwrite | Out-String).Trim()
                         if ($LASTEXITCODE -eq 0) {
                             $installedSkills += $c
                             Write-Host ("  [OK] Installed skills for client '{0}'" -f $c) -ForegroundColor Green
@@ -306,7 +307,7 @@ function Install-CadSkillCli {
                             Write-Host ("  [SKIP] Target uses symlinks/junctions: {0}" -f $t) -ForegroundColor Yellow
                             continue
                         }
-                        $skillOut = (& $targetExe skill install --target $t --overwrite 2>&1 | Out-String).Trim()
+                        $skillOut = (& $targetExe skill install --target $t --overwrite | Out-String).Trim()
                         if ($LASTEXITCODE -eq 0) {
                             $installedSkills += $t
                             Write-Host ("  [OK] Installed skills to {0}" -f $t) -ForegroundColor Green
@@ -332,9 +333,9 @@ function Install-CadSkillCli {
                         continue
                     }
                     if ($spec.Mode -eq 'client') {
-                        $skillOut = (& $targetExe skill install --client $spec.Name --overwrite 2>&1 | Out-String).Trim()
+                        $skillOut = (& $targetExe skill install --client $spec.Name --overwrite | Out-String).Trim()
                     } else {
-                        $skillOut = (& $targetExe skill install --target $spec.SkillsDir --overwrite 2>&1 | Out-String).Trim()
+                        $skillOut = (& $targetExe skill install --target $spec.SkillsDir --overwrite | Out-String).Trim()
                     }
                     if ($LASTEXITCODE -eq 0) {
                         $installedSkills += $spec.Name

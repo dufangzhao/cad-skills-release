@@ -4,8 +4,8 @@
 
 | 组件 | 适用场景 | 当前版本 | 下载 / 位置 |
 |---|---|---|---|
-| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.2`** | [cli-v1.1.2 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
-| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.2`** | 随 CLI 内置 · [`skills/`](skills/) |
+| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.9`** | [cli-v1.1.9 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
+| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.9`** | 随 CLI 内置 · [`skills/`](skills/) |
 | **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.17`** | [v1.13.17 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 
 ---
@@ -29,6 +29,8 @@
 ---
 
 ## 一、CAD Skill CLI 与 Skill（手动一行安装）
+
+升级前请先备份自行修改过的技能。旧版 CLI 1.1.8 已暂停下载。请使用 1.1.9，它清理了内置图纸的保存者信息和旧打印设备配置，也修复了 Windows PowerShell 5.1 首次安装时因字体警告中断的问题。
 
 ### 方式 A：Windows 一键脚本（免 Python / 免 `uv` / 免 Git）
 
@@ -54,7 +56,7 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
   $env:CAD_SKILL_CLI_SKILL_TARGET="$env:USERPROFILE\.config\magpie\library\skills"; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 
   # 复用本地已下载的单文件 EXE（免重复下载）：
-  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.2-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
+  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.9-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
   ```
 
 ### 方式 B：已装 `uv` 或 `Scoop`（下载更快）
@@ -62,28 +64,29 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
 > 注意：`uv` / `Scoop` 只安装 CLI，需**紧接着执行第二行** `cad-skill-cli skill install` 配置 Skill。
 
 ```powershell
-# uv（推荐，包体仅 ~820 KB；升级加 --force）：
-uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.2/cad_skill_cli-1.1.2-py3-none-any.whl
+# uv（推荐，包体约 1 MB；升级加 --force）：
+uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/cad_skill_cli-1.1.9-py3-none-any.whl
 cad-skill-cli skill install --client codex --overwrite    # 或 claude / agents / --target <你的skills目录>
 
 # Scoop（免 Python）：
-scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.2/cad-skill-cli.json
+scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/cad-skill-cli.json
 cad-skill-cli skill install --client codex --overwrite
 ```
 
 ### 方式 C：离线手动下载
 
-从 [cli-v1.1.2 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) 下载：
+从 [cli-v1.1.9 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) 下载：
 
-- **单文件 EXE**（`cad-skill-cli-1.1.2-win-x64.exe`）：
+- [Windows 便携包，含 CLI 和两项 Magpie 技能](https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip)。完整解压后打开 `CLI-1.1.9/使用说明.txt`。命令行程序未签名，请先核对 `SHA256SUMS.txt`。
+- **单文件 EXE**（`cad-skill-cli-1.1.9-win-x64.exe`）：
   > **注意**：这是**命令行可执行程序，不是双击安装向导**。请勿直接双击（不带参数运行会输出 `the following arguments are required: domain`）。请在 PowerShell 中带参数运行，或通过上方 `install.ps1` 自动配置全局命令。
   ```powershell
-  .\cad-skill-cli-1.1.2-win-x64.exe --help
-  .\cad-skill-cli-1.1.2-win-x64.exe status --json
+  .\cad-skill-cli-1.1.9-win-x64.exe --help
+  .\cad-skill-cli-1.1.9-win-x64.exe status --json
   ```
-- **Wheel**（`cad_skill_cli-1.1.2-py3-none-any.whl`，需 Python 3.12+）：
+- **Wheel**（`cad_skill_cli-1.1.9-py3-none-any.whl`，需 Python 3.12+）：
   ```powershell
-  uv tool install .\cad_skill_cli-1.1.2-py3-none-any.whl
+  uv tool install .\cad_skill_cli-1.1.9-py3-none-any.whl
   cad-skill-cli skill install --client codex --overwrite
   ```
 
@@ -118,16 +121,28 @@ cad-skill-cli skill install --client codex --overwrite
 - “把这几张 DWG 图纸和端子/电缆 Excel 做一次跨表审图，生成离线 HTML 报告。”
 
 ### 常用命令行示例
+
+以下示例按任务分别执行。西门子点表默认显示 `CPU 1515-2 PN`，无需填写电源型号。每只模块的母线和状态框都在块内。省略生成命令的 `--place` 时只写文件。点放允许重叠。核对点表时请确认结果同时包含 `readback_verified` 与 `evidence_scope=placement`。
+
 ```powershell
 cad-skill-cli status --json
 cad-skill-cli cad active --json
 cad-skill-cli terminal export --from-active --output .\输出\端子表.xlsx
 cad-skill-cli terminal summary --input .\输出\端子表.xlsx --output .\输出\KB端子表.xlsx --draw .\输出\KB端子图.dwg
+# 在 AutoCAD 选中接点图后，执行下面三行。
 cad-skill-cli plc prepare --from-active selected --output .\输出\plc-prepared.json
-cad-skill-cli plc generate --prepared .\输出\plc-prepared.json --output .\输出\PLC点表.dxf --place insert
-cad-skill-cli plc verify --generated .\输出\PLC点表.dxf --from-active modelspace --before-handseed <HEX>
-cad-skill-cli cad place --input .\输出\KB端子图.dwg --mode insert
-cad-skill-cli cad place-check --before-handseed <HEX> --require-placed
+$placement = cad-skill-cli plc generate --prepared .\输出\plc-prepared.json --template siemens_s7_1500_32di_32do --output .\输出\PLC点表.dxf --place | ConvertFrom-Json
+$placement
+
+# 收到 awaiting_placement 后切回 AutoCAD。看预览，左键放置或按 Esc 取消。
+# 点放完成后单独运行下一行。仅核对本次新增的对象。
+cad-skill-cli plc verify --generated .\输出\PLC点表.dxf --placement-id $placement.placement_id
+
+# 已有图纸也可以直接预览。请在上一次点放结束后再执行。
+$placed = cad-skill-cli cad place --input .\输出\KB端子图.dwg | ConvertFrom-Json
+# 等待左键放置后再核对。
+cad-skill-cli cad place-check --placement-id $placed.placement_id --require-placed
+
 cad-skill-cli cable derive --input .\输出\端子表.xlsx --output .\输出\电缆表.xlsx
 cad-skill-cli review run --dxf .\图纸.dwg --excel .\输出\端子表.xlsx --output .\输出\审图报告
 cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project
@@ -135,16 +150,16 @@ cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project
 
 ### 升级与卸载
 - **升级 CLI + Skill**：重新执行同一行 `irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex`（若用 `uv`，追加 `--force` 并重跑 `skill install --overwrite`）。
-- **卸载 CLI**：删除 `%LOCALAPPDATA%\CadSkillCli` 并从用户 `PATH` 中移除即可（若用 `uv`：`uv tool uninstall cad-skill-cli`）；Skill 直接删对应客户端 `skills` 目录下的 `cad-assistant` 和 `cad-rule-maintainer`。
+- **卸载 CLI**：先保留自己的资料和备份。删除 `%LOCALAPPDATA%\CadSkillCli\bin\cad-skill-cli.exe` 后，从用户 `PATH` 移除该 bin 目录（若用 `uv`：`uv tool uninstall cad-skill-cli`）；Skill 直接删对应客户端 `skills` 目录下的 `cad-assistant` 和 `cad-rule-maintainer`。
 - **卸载 AutoCAD 插件**：在 Windows「设置 → 应用 → 已安装的应用」中卸载 **CAD Skills**（卸载前先退出 AutoCAD）。
 
 ---
 
 ## 四、历史版本归档与更新记录
 
-- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.17` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.2` 至 `cli-v1.0.0`）的完整变更说明。
+- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.17` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.9` 至 `cli-v1.0.0`）的完整变更说明。
 - **所有历史安装包下载**：见 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)：
   - `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
   - `v1.11.3`–`v1.13.9`：AutoCAD 2020 历史 MSI 分发 ZIP（含 `CadSkills-*-x64.msi`、`SHA256.txt`、安装与本版说明）。
   - `v1.10.2`、`v1.11.2`：早期 AutoCAD 2020 离线 Bundle ZIP。
-  - `cli-v1.0.0`–`cli-v1.1.2`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。
+  - `cli-v1.0.0`–`cli-v1.1.9`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。

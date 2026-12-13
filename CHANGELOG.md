@@ -2,7 +2,7 @@
 
 本文件汇总 **CAD Skill CLI（含内置 AI Skill）** 与 **AutoCAD 离线插件** 的完整版本演进与历史归档校验清单。所有已归档安装包均托管于本仓库 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)。
 
-- **当前最新 CLI + Skill**：[`cli-v1.1.2`](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2)
+- **当前最新 CLI + Skill**：[`cli-v1.1.9`](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9)
 - **当前最新 AutoCAD 离线插件**：[`v1.13.17`](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17)
 
 ---
@@ -11,10 +11,32 @@
 
 | 版本 | 形态 | 核心变更 | Release |
 |---|---|---|---|
+| **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 西门子整块点表、接点表出图、选区粘贴预览与按编号核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
 | **`cli-v1.1.2`** | Windows x64 EXE / Wheel / Scoop / Skill | 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图） | [cli-v1.1.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
 | **`cli-v1.1.1`** | Windows x64 EXE / Wheel / Scoop / Skill | 交互落图（cad place / place-check）、原生渲染、端子反绘与独立 PLC 域 | [cli-v1.1.1](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
 | **`cli-v1.1.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 原生 AutoCAD COM 活动选区 + Core Console 离线 DWG 双后端 | [cli-v1.1.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) |
 | **`cli-v1.0.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 首个独立白盒 CLI + 内置 AI Skill 分发版 | [cli-v1.0.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.0.0) |
+
+### `cli-v1.1.9` — 西门子模块与预览放置
+
+#### 西门子点表和接点绘图
+
+- 西门子 S7-1500 只画一个 1P，默认显示 `CPU 1515-2 PN`，无需填写电源型号。第一个输入或输出模块从 2P 开始。
+- 每只 32 路模块的短线、符号、母线、红点和四组状态框都在同一个块中。型号、位号、地址、设备号和状态文字可单独修改。
+- 按接线和实际状态格识别引入接点。支持“微型断路器”表头。接点 Excel 可通过 `contact plan` 和 `contact draw` 生成图纸。
+- 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
+
+#### 在 AutoCAD 里放置
+
+单写 `--place` 会启动粘贴预览。用户左键放置，按 Esc 取消。允许重叠。请保留返回的 `placement_id`，点放后按编号核对本次新增对象。旧版 PLC 核对须显式选择 `--from-active selected`，只能确认选中图形的几何匹配。
+
+| 文件 | SHA-256 |
+|---|---|
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `85c69a092c9042d898c9560f854d8f7ab144404215a97f5e9935ceb05d584cdf` |
+| `cad_skill_cli-1.1.9.tar.gz` | `974077cbfadce097feb26dc9b300121ef7907ae487d1346f9b3748bdf38277c8` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `d6ce4b5cc6ef1693935fa80335678f828bee6aaa580e3d9378f8590afaf9cfde` |
+| `cad-skill-cli.json` | `2098ee15adfb39f37844823a78b3a48d610d50e7e4b2afb9a05ec1fed0ea13ef` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `954d9906a3a66e6d3257953a994c6376f729fd9df3545bad431006f25332bc37` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
