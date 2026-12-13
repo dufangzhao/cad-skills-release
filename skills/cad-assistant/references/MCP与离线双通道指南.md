@@ -115,7 +115,9 @@ MCP 输入的 `source_sha256` 是**规范化结构哈希**，不是 JSON 文件�
 
 ### 2.7 落图与回读验收
 
-只有同事要求写回 AutoCAD 时才落图。
+同事说“写回 AutoCAD”时，默认用 `cad place` 放置已生成的 DXF 或 DWG。可直接出图的入口也可以单写 `--place`。请同事查看随鼠标移动的粘贴预览，左键放置或按 Esc 取消。
+
+接点表先用 `contact plan --input '.\接点表.xlsx' --output '.\输出\接点计划.json'` 生成计划。已有计划时直接运行 `contact draw --plan '.\输出\接点计划.json' --output '.\输出\接点图.dwg' --place`。只要文件时省略 `--place`。用户左键点放或按 Esc 取消。只有同事明确授权 MCP 直接写入时，才使用下面的分发步骤。
 
 ```powershell
 python -B -m cli.main contact plan --input ".\接点表.xlsx" --output ".\输出\接点计划.json" --dispatch-out ".\输出\cad_dispatch.json"
@@ -141,7 +143,7 @@ python -B -m cli.main contact plan --input ".\接点表.xlsx" --output ".\输出
 5. 阶段顺序：图层 → 块 → 动态参数/属性 → 文字/几何 → 定向回读。
 6. 多文档先 `manage_files list` 核对活动文档，必要时 `switch`；落图写新副本，不覆盖源图。
 
-回读验收：执行完做**一次** `read_drawing_structure`，按清单 `postflight`（默认 `read_scope="all"`、`detail_level="full"`），或按本次新增句柄定向读取。核对新增句柄存在、数量、坐标、图层与属性；只比数量不算验收。
+执行后只按本次新增句柄定向读取。也可以让同事只选本次新增图元，再读取完整选区。核对句柄、数量、坐标、图层与属性。无法确定新增范围时，先报告证据缺失。
 
 失败、活动文档漂移、保存路径不符或回读证据缺失时返回 `blocked`，**不要自动重试**，把卡点报给同事。
 

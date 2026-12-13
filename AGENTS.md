@@ -6,11 +6,11 @@
 
 | 组件 | 作用 | GitHub Release 标签规则 | 当前版本 | 是否需要管理员权限 |
 |---|---|---|---|---|
-| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | 最新非草稿 `cli-v*` | `cli-v1.1.2` | 否 |
-| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、执行硬停点/阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.2` | 否 |
+| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | 最新非草稿 `cli-v*` | `cli-v1.1.8` | 否 |
+| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、执行硬停点/阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.8` | 否 |
 | **AutoCAD 离线插件**（`CadSkills-*-AutoCAD2020-2026-x64.exe`） | AutoCAD 2020（R23.1）/ 2026（R25.1）顶部「CAD技能」离线菜单（WiX 安装包） | 最新非草稿 `vX.Y.Z`（不含 `cli-` 前缀） | `v1.13.17` | **是（UAC）** |
 
-- 仓库 API：`https://api.github.com/repos/dufangzhao/cad-skills-release/releases?per_page=30`
+- 仓库 API：`https://api.github.com/repos/dufangzhao/cad-skills-release/releases?per_page=100`
 - CLI 与插件**相互独立**，可单装也可共存。不要把 `cad-skill-cli-*-win-x64.exe`（命令行程序，禁止无参数双击）与 `CadSkills-*-x64.exe`（WiX 图形安装器）混淆。
 
 ---
@@ -38,13 +38,13 @@
 
 按速度与环境二选一：
 
-1. **优先（本机有 `uv` 时，Wheel 仅 ~800 KB，最快）**：
+1. **优先（本机有 `uv` 时，Wheel 约 1 MB，最快）**：
    - 从最新 `cli-v*` Release 下载 `cad_skill_cli-<ver>-py3-none-any.whl` 与 `SHA256SUMS.txt`，校验 SHA-256 后执行：
      ```powershell
      uv tool install --python 3.12 --force .\cad_skill_cli-<ver>-py3-none-any.whl
      ```
    - 若无 `uv` 但有 `pipx` + Python 3.12+：改用 `pipx install --force .\cad_skill_cli-<ver>-py3-none-any.whl`。
-2. **免 Python / 免 `uv`（单文件 EXE，约 34 MB）**：
+2. **免 Python / 免 `uv`（单文件 EXE，约 45 MB）**：
    - 执行本仓库一键脚本（自动拉取最新 `cli-v*`、校验 SHA-256、安装到 `%LOCALAPPDATA%\CadSkillCli\bin\cad-skill-cli.exe` 并写入用户 `PATH`）：
      ```powershell
      irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
@@ -60,6 +60,7 @@
   - Agents 通用目录：`cad-skill-cli skill install --client agents`
   - Cursor：`cad-skill-cli skill install --target "$env:USERPROFILE\.cursor\skills"`
   - DSH：`cad-skill-cli skill install --target "$env:USERPROFILE\.dsh\skills"`
+  - Magpie 默认目录先预演 `cad-skill-cli skill install --target "$env:USERPROFILE\.config\magpie\library\skills" --dry-run`，按实际配置核对后再安装。
   - 其他客户端 / 自定义目录：`cad-skill-cli skill install --target "<当前客户端skills目录>"`
 - **软链接 / 统一技能库保护（如 Magpie）**：
   - `cad-skill-cli skill install --overwrite` 会拒绝覆盖符号链接/目录联接。

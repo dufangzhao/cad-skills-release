@@ -1,4 +1,4 @@
-# 命令配方：端子反绘、交互落图与 PLC 点表
+# CAD 命令配方
 
 以下命令以已安装的 `cad-skill-cli` 为例。从源码运行时，在 `cad-skill-cli/` 目录把前缀换成 `python -B -m cli.main`。
 
@@ -9,14 +9,59 @@ cad-skill-cli terminal draw --input ".\端子表.xlsx" --output ".\端子图.dwg
 cad-skill-cli terminal draw --input ".\端子表.xlsx" --output ".\端子图.dwg"
 cad-skill-cli terminal summary --input ".\分柜.dwg" --output ".\KB 汇总.xlsx" --draw ".\KB 端子图.dwg"
 cad-skill-cli cad place --input ".\端子图.dwg" --dry-run
-cad-skill-cli cad place --input ".\端子图.dwg" --mode insert
+cad-skill-cli cad place --input ".\端子图.dwg"
 ```
 
 - 正式出图依赖 AutoCAD Core Console。检查回执的 `terminal_readback`、`warnings` 和 `missing_fonts`。输出 DXF 时保留同目录的 `.dxf.native.json`。
 - 每排须有 5 至 70 行且为 5 的倍数。候选行允许出图并记录警告。只接受已确认行时加 `--strict-confirmed`，冲突或未配对的行会阻断。屏蔽状态缺失时绘制中性引出线。
 - `--origin X,Y` 和 `--strip-step X,Y` 控制排布。默认原点为 `0,0`，排间步进为 `100,0`。用正数 `--scale` 整体缩放。
-- 活动文档须处于空闲模型空间。默认 `pasteclip` 从源副本模型空间复制图元并启动粘贴预览。`insert` 与 `insert --explode` 均只需左键点一次，也都支持非零 `--base-point`。DXF 及需要重设插入基点的 DWG 会由 Core Console 生成暂存 DWG。
-- `terminal draw` 和 `terminal summary --draw` 可加 `--place pasteclip|insert`（配 `--base-point`、`--explode`）。确认同事允许交互操作后再执行。回执 `placement_state="awaiting_placement"` 只表示命令已拉起；同事左键点放后，按「通用交互落图」用 `cad place-check --before-handseed <回执的 before_handseed>` 核对，或回读新图元，才算落图完成。
+- 活动文档须处于空闲模型空间。默认 `pasteclip` 从源副本模型空间复制图元并提交粘贴命令。请同事在 AutoCAD 查看跟随鼠标的预览。即使目标位置已有图形，同事也可左键点放。`insert` 与 `insert --explode` 均只需左键点一次，也都支持非零 `--base-point`。DXF 及需要重设插入基点的 DWG 会由 Core Console 生成暂存 DWG。
+- `terminal draw` 和 `terminal summary --draw` 单写 `--place` 时使用粘贴预览。省略 `--place` 时只生成文件。确认同事允许交互操作后再执行。分别从 `placement` 和 `drawing.placement` 取得 `placement_id`。同事左键点放后，用 `cad place-check --placement-id $placementId --require-placed` 核对。提交失败时从回执顶层读取 `placement_id` 和 `dispatch_state`，按下方恢复步骤处理。
+
+## 接点计划出图和点放
+
+接点工作簿可以是引入或引出。已有计划时从第二条开始。
+
+```powershell
+cad-skill-cli contact plan --input '.\接点表.xlsx' --output '.\输出\接点计划.json'
+cad-skill-cli contact draw --plan '.\输出\接点计划.json' --output '.\输出\接点图.dwg' --place
+```
+
+收到 `awaiting_placement` 后，请同事在 AutoCAD 查看跟随鼠标的预览。左键点放，允许重叠。Esc 取消。用回执中的 `placement_id` 运行 `cad place-check --placement-id ID --require-placed` 核对本次放置。提交失败时保留回执中的状态与编号，先核对图面。
+
+省略 `--place` 时只生成文件。选用 DXF 文件输出时可离线完成。已有经核对的图纸时，可用 `cad place --input '.\输出\接点图.dwg'` 点放。只有同事明确授权 MCP 直接写入时，才执行 MCP 分发清单。
+
+## 分柜引入原理图反推控制柜引出
+
+```powershell
+$diag = Join-Path $env:TEMP ('cad-schematic-' + [guid]::NewGuid().ToString('N'))
+
+# 读取 AutoCAD 当前选区前先核对 ready，保留原始快照
+cad-skill-cli cad active --json
+cad-skill-cli contact schematic-reverse --from-active selected --snapshot-out "$diag\原理图选区.dxf" `
+  --output '.\输出\选区引出接点.xlsx' --evidence-out "$diag\选区取证.json"
+
+# 预演离线 DXF。用布局规则计算默认每列行数，只返回 JSON
+cad-skill-cli contact schematic-reverse --input '.\分柜原理图.dxf' --controller 1KB `
+  --plan-out '.\输出\1KB引出计划.json' --dry-run
+
+# 从 DXF 出表并保存计划与 MCP 分发清单。示例输入支持每列 14 行
+cad-skill-cli contact schematic-reverse --input '.\分柜原理图.dxf' --controller 1KB `
+  --output '.\输出\1KB引出接点.xlsx' --plan-out '.\输出\1KB引出计划.json' `
+  --dispatch-out '.\输出\1KB分发清单.json' --rows-per-column 14 --evidence-out "$diag\DXF取证.json"
+
+# 从磁盘 DWG 的只读副本出表、出图，经同事确认后启动交互落图
+cad-skill-cli contact schematic-reverse --input '.\分柜原理图.dwg' --controller 1KB `
+  --output '.\输出\DWG引出接点.xlsx' --draw '.\输出\1KB引出图.dwg' --place `
+  --evidence-out "$diag\DWG取证.json"
+```
+
+- `--input` 接受明文 DXF、DWG，与 `--from-active` 互斥。活动读取默认当前选区，显式 `--from-active modelspace` 读取模型空间。原理图反推使用 DXF 或 DWG 几何，MCP 选区应先导成明文 DXF。DWG 读取、DWG 输出和活动图纸快照使用 AutoCAD Core Console。离线 DXF 输入并输出 DXF 可用独立 CLI 完成。
+- `--output` 须为 `.xlsx`，正式执行必填。单柜自动选中，多柜须用 `--controller` 指定回执列出的柜号。`--plan-out` 与 `--dispatch-out` 均为 JSON 路径，分发清单须配合计划输出并会生成侧车。`--rows-per-column` 取当前布局支持的正整数，省略时使用默认容量。不支持的行数会阻断并列出可用值。用 `--overwrite` 显式覆盖符合路径保护的输出。
+- `--draw` 支持 `.dxf` 或 `.dwg`，发布前逐行回读。同组等宽等距的独立状态格横界在离线 DXF 生成块行阵列，在 DWG 生成关联矩形阵列，状态文字保留为独立图元。DXF 与原生旁证一同交付。
+- `--place` 必须配合 `--draw`。单写 `--place` 使用粘贴预览。选择交付 DXF 时也用原生 DWG 暂存。`--base-point` 可设置两种模式的基点，`--explode` 用于 `insert`。收到 `awaiting_placement` 后等待同事点放，再把回执的 `placement_id` 传给 `cad place-check --placement-id $placementId --require-placed`。
+- `--dry-run` 只读离线 DXF，执行识别、控制柜选择及输出路径校验，按指定参数计算布局，结果写标准输出。正式执行的识别或业务回读阻断可用 `--evidence-out` 保存取证 JSON，回执给出 `failure_code` 和 `diagnostic_evidence`。
+- 已确认分栏时按左栏逐行照录原文，忽略同一纵向区段右栏各角度的 TEXT 和 MTEXT。`200/5A`、`DC24V` 等左栏原文应保留，右栏的大类标题禁止拼接。缺行时用设备号和图面位置引导补选。[诊断示范](诊断汇报模板.md#原理图状态缺行示范)
 
 ## 活动 AutoCAD 诊断（cad active）
 
@@ -43,7 +88,7 @@ cad-skill-cli cad active --json --require-running
 | `empty_selection` | 模型空间空闲，但当前未框选图元 | 读选区场景请同事框选后重试，不要改成整图；落图与显式 `--from-active modelspace`（要求模型空间非空）可直接继续 |
 | `unsupported_platform` | 当前平台不是 Windows | 活动 AutoCAD 通道不可用，改用离线明文 DXF/DWG 输入 |
 
-落图（`cad place`、`plc generate --place` 与 `terminal draw --place`）不要求预先框选，无论目标模型空间为空还是已有图元，空闲模型空间下的 `empty_selection` 均不阻断落图（以 `check_active_place_target` 的判定为准）；显式 `--from-active modelspace` 同样不要求预先框选但要求模型空间非空。`paperspace`、`busy`、`no_document` 与 COM 断联在任何活动图场景下都阻断。
+已有文件、计划或准备数据时，在空闲模型空间放置无需预先框选。`cad place`、`plc generate --place`、`terminal draw --place`、`terminal summary --draw … --place`、`contact draw --place` 和 `contact schematic-reverse --draw … --place` 均适用。此时 `empty_selection` 可以继续。输入来自当前选区时仍须先选中图元。明确指定 `--from-active modelspace` 的读图命令要求模型空间非空。`paperspace`、`busy`、`no_document` 或 COM 断联时必须停止读图和放置。
 
 回执同时保留 `running`、`version`、`path`、`accoreconsole`、`document`、`busy`、`hresult`、`message`，并补充 `com_attached`、`process_running`、`process_count`、`process_ids`、`com_error`。`process_running_com_unavailable` 的典型形态：
 
@@ -70,7 +115,7 @@ com_error=…（原始 COM 异常文本，不折叠、不改写）
 
 前三种按“未挂接”处理（`running=false`、`com_attached=false`），后两种按忙处理（`busy=true`）。无论哪种，都先汇报 `state`、`hresult`、`com_error`，等同事处理。
 
-## 通用交互落图（cad place 与 cad place-check）
+## 通用交互落图与未决请求恢复
 
 ```powershell
 # 1. 先确认活动图纸处于空闲模型空间
@@ -79,42 +124,30 @@ cad-skill-cli cad active --json
 # 2. 预检：只校验输入和活动图纸就绪，不改剪贴板、不开图、不发命令
 cad-skill-cli cad place --input ".\输出\1K_PLC点表.dxf" --dry-run
 
-# 3. 拉起落图。pasteclip 默认；insert 单击一次完成，可炸开或指定基点
+# 3. 按默认方式提交粘贴预览。其余两条仅用于指定块插入时
 cad-skill-cli cad place --input ".\输出\1K_PLC点表.dxf"
 cad-skill-cli cad place --input ".\输出\1K_PLC点表.dwg" --mode insert --base-point 120,45
 cad-skill-cli cad place --input ".\输出\1K_PLC点表.dwg" --mode insert --explode
 
-# 4. 同事左键点放后核对。before-handseed 取第 3 步回执里的 before_handseed
-cad-skill-cli cad place-check --before-handseed 3F
-cad-skill-cli cad place-check --before-handseed 3F --before-count 983 --doc-name "1K.dwg" --doc-path "C:\项目\1K.dwg"
-
-# 5. 脚本要按成败分支时加 --require-placed：仅 placed 退出 0
-cad-skill-cli cad place-check --before-handseed 3F --require-placed
+# 4. 把本次回执的 placement_id 存入 $placementId，在同事左键点放后核对
+cad-skill-cli cad place-check --placement-id $placementId --require-placed
 ```
 
-- `cad place` 回执带 `placement_state`、`before_handseed` 与 `before_modelspace_count`：`--dry-run` 时为 `dry_run`；真正拉起后为 `awaiting_placement`，表示命令已就绪、等同事在 AutoCAD 里左键点放，**此时并没有落图**。
-- `before_handseed` 是拉起前的句柄基线（十六进制字符串；优先读 `HANDSEED` 系统变量，ActiveX COM 未暴露时自动只读计算当前文档句柄高水位 `+1`，同时返回 `handseed_source` 为 `sysvar` 或 `handle_highwater`，不改图），`before_modelspace_count` 是拉起前的模型空间图元数。两者都原样取自同一次回执：`before_handseed` 传给 `cad place-check --before-handseed` 或 `plc verify --before-handseed`，`before_modelspace_count` 作为可选 `--before-count` 交叉核对。不要自己估、不要抄上一轮的数。
-- `--doc-name` 与 `--doc-path` 用来锁定同一张图纸；同事中途切换图纸时不要省略。
-- `cad place-check` 默认是只读探针，正常查询一律退出 `0`（与 `cad active` 口径一致）；加 `--require-placed` 时只有 `placed` 退出 `0`，`awaiting_placement` 与 `cancelled` 返回 `success: false` 并退出 `2`。
+- `dry_run` 只做预检。`awaiting_placement` 表示尚未确认完成。提交成功时 `dispatch_state=submitted`。左键点放后，`placed` 与 `evidence_scope=placement` 表示本次新增对象仍然在图中，`new_entity_count` 是这些对象的数量。按 Esc 后返回 `cancelled`。
+- 回执标识绑定原来打开的图纸。请在关闭图纸前核对。图纸切换、新增对象被撤销或记录缺失时，核对会报错。遇到等待或报错时，保留同一个标识并确认 AutoCAD 里的状态，再决定是否重新点放。
+- `--require-placed` 让未确认落图的结果返回退出码 `2`。旧回执只有计数或编号基线时，`cad place-check` 最多返回 `unverified`。
+- 提交被拒绝、超时或完成回执缺失时保存回执中的 `placement_id`。若 AutoCAD 仍在等待点选，请先完成点放或按 Esc。若同一张图已回到空闲模型空间，并且同事看过图面后明确确认可以结束该请求，再运行 `cad place-abandon --placement-id $placementId --confirm`。`recovery_state=abandoned` 表示已作废这个请求。`already_finished` 表示已有正式完成记录，或已依据原图补回正式记录。请用原编号再次核对。恢复不会删除图元或重新插入。
 
-| 参数 | 说明 |
+| `dispatch_state` | 此时的情况 |
 |---|---|
-| `--before-handseed <HEX>` | 落图前句柄种子，取回执 `before_handseed`；按 `handle >= before_handseed` 统计真实新增图元 |
-| `--before-count <N>` | 落图前模型空间图元数，取回执 `before_modelspace_count`，可选 |
-| `--doc-name <name>` / `--doc-path <path>` | 锁定活动文档，防止中途换图 |
-| `--require-placed` | 仅 `placed` 退出 `0`；`awaiting_placement` 与 `cancelled` 退出 `2` |
-
-`--before-handseed` 与 `--before-count` 至少提供其一；两者都给时以 `before_handseed` 为准。
-
-`cad place-check` 的 `placement_state` 只有三种：
-
-| `placement_state` | 判定 | 含义与处理 |
-|---|---|---|
-| `awaiting_placement` | AutoCAD 忙，或 `cmd_active != 0` | 还在等点放或命令未结束；等同事左键点放后重跑 |
-| `cancelled` | 空闲且 `new_entity_count == 0`（仅给 `--before-count` 时 `modelspace_count <= before_count`） | 图元没有增加，同事已取消；确认后重新 `cad place` |
-| `placed` | 空闲且确有新增 | 回执带 `new_entity_count` 与 `delta_modelspace_count`；这才算落图 |
-
-`awaiting_placement` 与 `cancelled` 都不是成功，不得向同事汇报“已落图”。即使同事在点放前删掉旧图元使总数不变，只要存在 `handle >= before_handseed` 的新图元，仍判 `placed`。
+| `not_submitted` | 请求在提交前结束。 |
+| `rejected` | AutoCAD 拒绝了提交调用。 |
+| `start_timeout` 或 `submission_unknown` | 等待超时或回执丢失，无法确认 AutoCAD 是否接受了请求。 |
+| `started_unconfirmed` | AutoCAD 已启动本次点放，当前是否仍在等待点选尚未核实。 |
+| `busy` | AutoCAD 当前正忙。 |
+| `waiting_for_point` | 已有启动记录，AutoCAD 仍忙。请看 AutoCAD 命令行是否需要点选。 |
+| `completion_missing` | 已有启动记录，AutoCAD 已空闲，缺少完成回执。 |
+| `recovery_failed` | 无法核实原点放结果。若回执说明未决请求已结束，可查看图面再决定是否另行点放。 |
 
 ## PLC 点表流水线
 
@@ -163,14 +196,18 @@ cad-skill-cli plc prepare --input ".\图纸\接点图.dxf" --output ".\输出\pl
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template becker_el `
   --module-prefix 1K --output ".\输出\1K_PLC点表.dxf"
 
+# 西门子 1P 和 32 路模块，可按需自定义柜号和 CPU 型号
+cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template siemens_s7_1500_32di_32do `
+  --module-prefix 1K --cpu-model "1515-2 PN" --output ".\输出\1K_西门子点表.dwg"
+
 # 一键从选区准备并出图，同时保留 prepared JSON 和快照
 cad-skill-cli plc generate --from-active selected --prepared-out ".\输出\plc-prepared.json" `
   --snapshot-out ".\诊断\选区快照.dxf" --module-prefix 1K --scale 100 `
   --output ".\输出\1K_PLC点表.dwg"
 
-# 出图后直接拉起落图（insert 单击完成）
+# 出图并启动粘贴预览。同事左键放置或按 Esc 取消
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --module-prefix 1K `
-  --output ".\输出\1K_PLC点表.dxf" --place insert --base-point 0,0
+  --output ".\输出\1K_PLC点表.dxf" --place --base-point 0,0
 
 # 预演：只校验模板、通道数与目标路径
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
@@ -183,35 +220,29 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
 | `--input <dxf\|dwg\|json>` / `--from-active [selected\|modelspace]` | 一键模式，与 `--prepared` 二选一；`--from-active` 省略范围时按 `selected` |
 | `--prepared-out <plc-prepared.json>` | 一键模式下另存 prepared JSON，不能与 `--prepared` 同用 |
 | `--snapshot-out <快照.dxf>` | 一键模式下保留输入快照，不能与 `--prepared` 同用 |
-| `--template <name>` | 模板名，目前只有 `becker_el`，也是默认值 |
+| `--template <name>` | `becker_el` 为默认倍福 16DI／16DO。西门子 S7-1500 32DI／32DO（40 针）使用 `siemens_s7_1500_32di_32do` |
 | `--module-prefix <text>` | 模块号前缀，如 `1K` |
-| `--cpu-model` / `--power-model` | CPU 与电源模块型号 |
+| `--cpu-model` | CPU 型号。西门子默认 `1515-2 PN`，图面显示 `CPU 1515-2 PN`，输入型号即可 |
+| `--power-model` | 倍福电源模块型号。西门子省略此参数 |
 | `--di-module-name` / `--do-module-name` | DI 与 DO 模块型号，默认取模板 |
 | `--di-channels` / `--do-channels` | 每个模块的通道数 |
 | `--scale <float>` | 图纸倍率，`0.001..1000`，含 `100x` |
 | `--output <out.dxf\|out.dwg>` | 产物；`.dxf` 输出同时发布同目录 `.dxf.native.json` |
-| `--place pasteclip\|insert` | 出图后委托通用落图 |
+| `--place [pasteclip\|insert]` | 单写 `--place` 使用粘贴预览，省略时只生成文件 |
 | `--base-point X,Y[,Z]` | 落图基点，默认 `0,0,0` |
 | `--explode` | 炸开插入，仅 `--place insert` 可用 |
 | `--acad-console <path>` | 输出 DWG 或需要暂存时指定 Core Console |
 | `--overwrite` / `--dry-run` | 覆盖既有产物 / 只预检 |
 
-`--prepared` 与 `--input` / `--from-active` 互斥。`--prepared-out`、`--snapshot-out` 只能配图纸输入，不能与 `--prepared` 同用。发布前强制执行 `_verify_dxf` 回读自检，模块、通道、文字或几何对不上即退出 `2`。指定 `--place` 时，回执带 `placement_state="awaiting_placement"`、`before_handseed` 与 `before_modelspace_count`。
+`--prepared` 与 `--input` / `--from-active` 互斥。`--prepared-out`、`--snapshot-out` 只能配图纸输入。发布前回读模块、通道、文字和几何。指定 `--place` 并提交命令后，回执带 `placement_id` 和 `placement_state="awaiting_placement"`。
+
+西门子只画一个 1P。第一个 DI 紧贴 1P 主框底边，并从 2P 开始编号。DO 接续编号。只有 DO 时，第一只 DO 为 2P。每只 I/O 是一个块，内含针脚短线、接点或线圈符号、母线、连接点和状态框。DWG 的状态框在模块块内保留关联阵列。DXF 的状态框在模块块内保留四行块阵列。型号、模块号、地址、设备号和状态文字仍可单独编辑。
 
 ### plc verify：落图回读核验
 
 ```powershell
-# 同事左键点放后，在活动图纸里核对（默认 modelspace；before-handseed 必填）
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --from-active modelspace `
-  --before-handseed 3F
-
-# 需要交叉核对总数时再加可选 --before-count；选中本次新增图元时用 selected
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --from-active selected `
-  --before-handseed 3F --before-count 983
-
-# 换过图纸时同时锁定文档
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dwg" --from-active modelspace `
-  --before-handseed 3F --doc-name "1K.dwg" --doc-path "C:\项目\1K.dwg"
+# 同事左键点放后，使用本次回执的 placement_id
+cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --placement-id $placementId
 
 # 离线核对已落图的副本（不接受任何活动图参数）
 cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --input ".\输出\已落图.dxf"
@@ -220,24 +251,22 @@ cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --input ".\输�
 | 参数 | 说明 |
 |---|---|
 | `--generated <plc.dxf\|plc.dwg>` | 必填，本次生成的 PLC 点表；先做模板级完整重建校验 |
-| `--from-active [selected\|modelspace]` | 在活动图纸里核对；省略时按 `modelspace` |
-| `--before-handseed <HEX>` | 活动核对必填，取 `plc generate --place` 或 `cad place` 回执的 `before_handseed`；只认 `handle >= before_handseed` 的新增图元 |
-| `--before-count <N>` | 可选，取同一次回执的 `before_modelspace_count`，用于总数交叉核对 |
-| `--doc-name <name>` / `--doc-path <path>` | 锁定活动文档，防止中途换图 |
+| `--placement-id <ID>` | 本次点放回执的标识。AutoCAD 只导出本次新增对象及其依赖块。 |
 | `--snapshot-out <快照.dxf>` | 仅活动核对可用，保留本次回读快照 |
-| `--input <placed.dxf\|placed.dwg>` | 离线核对已落图的副本，与 `--from-active` 二选一 |
+| `--input <placed.dxf\|placed.dwg>` | 离线核对已落图的副本。 |
 
-`--from-active` 缺 `--before-handseed` 直接退出 `2`。离线 `--input` 拒绝 `--before-handseed`、`--before-count`、`--doc-name`、`--doc-path` 与 `--snapshot-out`。
+`--generated` 必须是本次点放的原生成文件。核对会检查对应模板、图层、字体、模块布局和逐项几何。旧版西门子原生成图会按旧图的模块和阵列结构核对。旧编号只接受 `--from-active selected --before-handseed HEX`，核对明确选中的内容。使用 `--from-active modelspace --before-handseed HEX` 会在读图前被拒绝。旧回执只能证明几何匹配，`evidence_scope` 为 `legacy`。
 
-`--generated` 不是“画一张像样的图”就能过：核验按 `becker_el` 模板做完整重建校验（图层、字体、模块布局与逐实体签名），伪造或手工裁剪的 5 图元点表一律判 `readback_mismatch`。活动图回读严格按 `handle >= before_handseed` 判定新增图元归属：选中既有旧 `INSERT` 会被拒绝，删旧增新使总数不变也仍按句柄正确判定。
+本次点放记录缺失时，请同事只选中要复核的点表。先用 `cad snapshot --scope selected --output FILE.dxf` 保存选区，再用 `plc verify --generated ORIGINAL --input FILE.dxf` 核对几何。此时请将结果记为离线几何核对。
 
-三态判定与退出码：
+点放状态与退出码
 
 | `placement_state` | `verified` | 退出码 | 含义与处理 |
 |---|---|---|---|
 | `awaiting_placement` | `False` | `2` | 还没点放或命令未结束；等同事左键点放后重跑 |
-| `cancelled` | `False` | `2` | 空闲但没有 `handle >= before_handseed` 的新增图元，同事取消了；确认后重放 |
+| `cancelled` | `False` | `2` | 本次点放已取消，确认图纸现状后可重新发起。 |
+| `abandoned` | `False` | `2` | 本次未决请求已结束。 |
 | `readback_mismatch` | `False` | `2` | 图元增加了，但模块、通道、文字或倍率对不上；按回执差异查图 |
 | `readback_verified` | `True` | `0` | 模块标题、通道号、设备/状态/接点文字多重集、几何数量增量与倍率全部一致 |
 
-只有 `readback_verified`（退出码 `0`）才能说“已落图”。`awaiting_placement`、`cancelled`、`readback_mismatch` 都是未完成。核验同时兼容 `pasteclip` 与 `insert --explode` 的顶层实体，以及 `insert` 未炸开的块引用（按 `virtual_entities()` 展开核对）。
+只有同时出现 `readback_verified` 和 `evidence_scope=placement` 才能说“本次已落图”。旧回执的 `evidence_scope=legacy` 或用 `--input` 离线核对时，即便退出 `0`，也只汇报几何匹配。核验支持 `pasteclip` 与 `insert --explode` 的顶层实体，以及 `insert` 保留的外层块引用。
