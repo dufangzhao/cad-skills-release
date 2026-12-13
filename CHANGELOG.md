@@ -19,6 +19,8 @@
 
 ### `cli-v1.1.9` — 西门子模块与预览放置
 
+**同版本修订**　西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。原有图纸不会被自动修改。下载时请核对本页所列的新校验值。
+
 #### 西门子点表和接点绘图
 
 - 西门子 S7-1500 只画一个 1P，默认显示 `CPU 1515-2 PN`，无需填写电源型号。第一个输入或输出模块从 2P 开始。
@@ -32,11 +34,11 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `cad_skill_cli-1.1.9-py3-none-any.whl` | `85c69a092c9042d898c9560f854d8f7ab144404215a97f5e9935ceb05d584cdf` |
-| `cad_skill_cli-1.1.9.tar.gz` | `974077cbfadce097feb26dc9b300121ef7907ae487d1346f9b3748bdf38277c8` |
-| `cad-skill-cli-1.1.9-win-x64.exe` | `d6ce4b5cc6ef1693935fa80335678f828bee6aaa580e3d9378f8590afaf9cfde` |
-| `cad-skill-cli.json` | `2098ee15adfb39f37844823a78b3a48d610d50e7e4b2afb9a05ec1fed0ea13ef` |
-| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `954d9906a3a66e6d3257953a994c6376f729fd9df3545bad431006f25332bc37` |
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `2cfaeb105f378864537da60961049701cad2c1f3e861af37d63cf3b1555aad22` |
+| `cad_skill_cli-1.1.9.tar.gz` | `a2bb5e4cc71bbe2be80b6dd628220969622f6ecc8e302176368a8d03c3f10d25` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `397bc38258403afe289de852ef569235f03b746d078d31ffcfcc4a86fc19892c` |
+| `cad-skill-cli.json` | `1c32bb1aa5cddf15b8b5570ba4d47517ab769ccef36ad9bb3f61e8c2a28355c9` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `2fbed3b8be823f9984c58b6979c752dbdf76b145141eb6e5cbc398474bfb454a` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
@@ -81,7 +83,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
-| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `0834aa9ef7943b2e…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `da662fcd7f1f1e18…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -112,6 +114,8 @@ SHA-256：
 
 #### `v1.13.24` — 西门子模块点表、鼠标预览与用户目录兼容
 
+**同版本修订**　西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。原有图纸不会被自动修改。下载时请核对本页所列的新校验值。
+
 - 西门子 S7-1500 使用单独的 1P，默认显示 `CPU 1515-2 PN`。无需填写电源型号。第一只 I/O 模块从 2P 开始。
 - 32 路模块将端点、信号符号、母线、红点和四组八格状态框放在一个块内。每一路的地址、设备号和状态文字可独立修改。
 - 引入接点按实际接线和状态格识别。表头支持“微型断路器”。当同一格出现多个候选时，问题清单会提供定位信息。
@@ -119,7 +123,7 @@ SHA-256：
 - 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
 - 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
-- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,855,271 字节）。安装程序未签名。SHA-256 为 `0834aa9ef7943b2e06a882acbba3fbd42bc900107c7911b8c4e47ec3db69b8b6`。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,860,783 字节）。安装程序未签名。SHA-256 为 `da662fcd7f1f1e1863c1cff3d4926c0679394859e986f50e23a07544f63dad4e`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 

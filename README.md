@@ -10,7 +10,19 @@
 
 ---
 
-## 最省事用法：直接把本仓库甩给你的 AI Agent
+## 同版本更新方法
+
+插件 1.13.24 与 CLI 1.1.9 更新了西门子点表的文字间距。标准倍率下，型号和 32 Digital 说明的中心距为 2.5 mm。字体和字高保持原样。核对本次更新时，请检查下载页的 SHA-256 和新生成的点表。
+
+- **插件**　保存图纸并退出 AutoCAD。若已安装较早的 1.13.24，先备份设置，通过 Windows「已安装的应用」卸载旧的 CAD Skills，再安装此页的修订包。
+- **单文件 CLI**　重新下载并覆盖旧 EXE。也可以重新运行下方的一键脚本。
+- **uv 安装的 CLI**　下载最新 wheel 并核对文件散列。在该文件夹内运行下列 PowerShell 命令。
+
+~~~powershell
+uv tool install --python 3.12 --force --reinstall-package cad-skill-cli .\cad_skill_cli-1.1.9-py3-none-any.whl
+~~~
+
+## 让 AI 客户端协助安装
 
 本仓库根目录已内置面向 AI Agent 的标准安装手册 [**AGENTS.md**](AGENTS.md) 与标准 [**skills/**](skills/) 目录。使用任何带终端的 AI 客户端（Codex、Claude Code、Cursor、Windsurf、OpenCode、Antigravity、DSH 等），直接复制下面一句话发给它即可：
 
