@@ -6,7 +6,7 @@
 |---|---|---|---|
 | **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.9`** | [cli-v1.1.9 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
 | **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.9`** | 随 CLI 内置 · [`skills/`](skills/) |
-| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.17`** | [v1.13.17 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
+| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.24`** | [v1.13.24 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 
 ---
 
@@ -96,18 +96,20 @@ cad-skill-cli skill install --client codex --overwrite
 
 同一离线 EXE 内含 **AutoCAD 2020（R23.1）** 与 **AutoCAD 2026（R25.1）** 两套宿主组件与共享离线引擎，无需额外配置 Python。
 
-> 说明：`v1.13.17` 为双版本离线包（未签名 `NotSigned`，`Medium` 完整性），已完成全插件关系化识别升级、冻结引擎、双宿主编译与 AutoCAD 2020 隔离 Core Console 验收；AutoCAD 2026 Core Console 及 2020 / 2026 桌面端实机安装与交互待验收。
+> [下载 1.13.24 离线安装包](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe) · [SHA256.txt](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/SHA256.txt)
+>
+> 安装程序未签名。两版组件均已编译。AutoCAD 2020 已通过隔离保存和重开测试。AutoCAD 2026 原生运行与两版桌面交互待现场验证。
 
 ### 安装与升级
 
 1. 保存当前图纸并**完全退出 AutoCAD**。
-2. 从 [v1.13.17 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) 下载并**双击** `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
+2. 从 [v1.13.24 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) 下载并**双击** `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
 3. 重新启动 AutoCAD 并打开图纸，顶部菜单栏自动显示 **CAD技能** 菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
 
 ### 常用菜单入口
 
-- **端子 / 电缆 / 接点转换与反绘**：框选目标内容后，从 **CAD技能** 对应子菜单导出、汇总或反绘插入当前图纸（支持拖动实时预览与碰撞重选）。
-- **I/O 点表图**：**CAD技能 → I/O点表 → 选中接点图 -> 生成PLC点表图…**（命令 `CPS_PLC_POINT_TABLE`）。
+- **端子 / 电缆 / 接点转换与反绘**：框选目标内容后，从 **CAD技能** 对应子菜单导出、汇总或反绘插入当前图纸。预览随鼠标移动，左键确认，Esc 取消。允许重叠，请自行判断放置位置。
+- **I/O 点表图**：**CAD技能 → I/O点表 → 选中接点图 -> 生成PLC点表图…**（命令 `CPS_PLC_POINT_TABLE`）。西门子控制器只占 1P，首个输入或输出模块从 2P 起。每只模块的固定图形可整体选中，地址和状态文字可以单独编辑。
 - **跨资料审图与图面标注**：**CAD技能 → 校验…**（命令 `CPS_VALIDATE`），输出离线 HTML 报告并可选将问题标注到 `CADSKILLS-审图问题` 图层。
 
 ---
@@ -157,9 +159,9 @@ cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project
 
 ## 四、历史版本归档与更新记录
 
-- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.17` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.9` 至 `cli-v1.0.0`）的完整变更说明。
+- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.24` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.9` 至 `cli-v1.0.0`）的完整变更说明。
 - **所有历史安装包下载**：见 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)：
-  - `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
+  - `v1.13.24` 和 `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
   - `v1.11.3`–`v1.13.9`：AutoCAD 2020 历史 MSI 分发 ZIP（含 `CadSkills-*-x64.msi`、`SHA256.txt`、安装与本版说明）。
   - `v1.10.2`、`v1.11.2`：早期 AutoCAD 2020 离线 Bundle ZIP。
   - `cli-v1.0.0`–`cli-v1.1.9`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。

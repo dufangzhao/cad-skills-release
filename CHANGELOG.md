@@ -3,7 +3,7 @@
 本文件汇总 **CAD Skill CLI（含内置 AI Skill）** 与 **AutoCAD 离线插件** 的完整版本演进与历史归档校验清单。所有已归档安装包均托管于本仓库 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)。
 
 - **当前最新 CLI + Skill**：[`cli-v1.1.9`](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9)
-- **当前最新 AutoCAD 离线插件**：[`v1.13.17`](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17)
+- **当前最新 AutoCAD 离线插件**：[`v1.13.24`](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24)
 
 ---
 
@@ -81,6 +81,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `0834aa9ef7943b2e…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -108,6 +109,17 @@ SHA-256：
 | **`v1.10.2`** | AutoCAD 2020 | AutoCAD 2020 离线 Bundle ZIP | `cad-skills-1.10.2-autocad2020.zip` | 39.55 | `0bb6e42c172fa955…` | [v1.10.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.10.2) |
 
 ### 各版本变更说明与完整 SHA-256
+
+#### `v1.13.24` — 西门子模块点表、鼠标预览与用户目录兼容
+
+- 西门子 S7-1500 使用单独的 1P，默认显示 `CPU 1515-2 PN`。无需填写电源型号。第一只 I/O 模块从 2P 开始。
+- 32 路模块将端点、信号符号、母线、红点和四组八格状态框放在一个块内。每一路的地址、设备号和状态文字可独立修改。
+- 引入接点按实际接线和状态格识别。表头支持“微型断路器”。当同一格出现多个候选时，问题清单会提供定位信息。
+- 在当前图中放置时显示跟随鼠标的预览。左键确认，Esc 取消。允许重叠。放置不再逐个读取已有图元。
+- 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
+- 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
+- 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,855,271 字节）。安装程序未签名。SHA-256 为 `0834aa9ef7943b2e06a882acbba3fbd42bc900107c7911b8c4e47ec3db69b8b6`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 
