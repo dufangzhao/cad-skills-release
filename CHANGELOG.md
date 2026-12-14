@@ -19,7 +19,9 @@
 
 ### `cli-v1.1.9` — 西门子模块与预览放置
 
-**同版本修订**　西门子 32DI、32DO 的内置块已更新。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。已有图纸不会自动改变。
+**同版本修订**　西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
+
+保留此前的电源端子文字留白。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
@@ -36,11 +38,11 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `cad_skill_cli-1.1.9-py3-none-any.whl` | `1838afa7f2d81c2036f915a34e3f9a732b9d6ee9a84c6cadc4b583561fa569cc` |
-| `cad_skill_cli-1.1.9.tar.gz` | `dc4d9803bd908c75cdeb98b39ada0308f5ebea3c3acb05e16ecbd181a9c6774a` |
-| `cad-skill-cli-1.1.9-win-x64.exe` | `378792b7e1939786f1ba1957d905ef2a10e2868710107b64008e168f361f947c` |
-| `cad-skill-cli.json` | `bc4279796263b9d59e86b3bf196eb27ae14f2c14e24504d9d45a293c531c90ce` |
-| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `d1a83458738e77729c30592371515a54631d7c39e8ee4118106933e05bbdd9fa` |
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `524eac5582f67a53c1202df19d74077584afe398594d0a23733cf5ee5fccbbcd` |
+| `cad_skill_cli-1.1.9.tar.gz` | `30c189b2dd4768749e37ba78abc04cd45b2b23f91708bc77a217e57b2202b153` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `4d4e3e214a48a8940c2a45a2b58be4d1856aff63f68b1c6774426749174b5780` |
+| `cad-skill-cli.json` | `fbdd062c1a1f0a03a24593c07e4cb0b0b4ca356ca571ecf8fc4b48cd1ed919cd` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `38c765ce99fb4b3fa061a15bf3109e2f21f8fcbc01a1bf375b692bfc47e095c7` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
@@ -85,7 +87,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
-| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `d2489c5940e5674e…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `428d2204b3314b76…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -116,7 +118,9 @@ SHA-256：
 
 #### `v1.13.24` — 西门子模块点表、鼠标预览与用户目录兼容
 
-**同版本修订**　西门子 32DI、32DO 的内置块已更新。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。已有图纸不会自动改变。
+**同版本修订**　西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
+
+保留此前的电源端子文字留白。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
@@ -127,7 +131,7 @@ SHA-256：
 - 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
 - 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
-- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,860,387 字节）。安装程序未签名。SHA-256 为 `d2489c5940e5674e55e70aa20687d81bf492baf60b576bbe9d799aeacf0c6935`。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,863,407 字节）。安装程序未签名。SHA-256 为 `428d2204b3314b76a5478ba6ad4297b681e3fb9803d3f1f82f593a3f3f0fc2dd`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 
