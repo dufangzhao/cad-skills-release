@@ -19,11 +19,13 @@
 
 ### `cli-v1.1.9` — 西门子模块与预览放置
 
-**同版本修订**　引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
+**同版本修订**　西门子和倍福点表都保留所有 X/Y 地址。未接入信号的通道不填写设备号和状态，不自动编写 BS 或 B 系列继电器号。原图明确标出的设备号和“备用”状态照原文保留。
+
+西门子 32DI 的正极母线标为 D101，第 20、40 针标为 D100。32DO 第 19、39 针标为 D101，第 20、40 针标为 D100。其他针位保持原样。新增线号在块外，可单独编辑。请按项目实际供电图核对线号。
+
+引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
 
 西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
-
-保留此前的电源端子文字留白。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
@@ -40,11 +42,11 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `cad_skill_cli-1.1.9-py3-none-any.whl` | `2bf904bdf3c7c223382f0350e30c4b733d59bb4a37a21164c19aa21417d8aea5` |
-| `cad_skill_cli-1.1.9.tar.gz` | `4942354670bfd187dd6d369c468cde5620c27195d4b90705f5fa93ecefc03527` |
-| `cad-skill-cli-1.1.9-win-x64.exe` | `2abc4f0c9dfe411399bc96266398849728b78312d0f2c5b995dcc1b965cc0bdb` |
-| `cad-skill-cli.json` | `12e2dc9e54c51e349027659bb00e39bbf1cdb1d6fd910b5ec47a6d489524e720` |
-| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `5a92dfe5ec2756c0a2d0fc06df647dac907682b22a835361df3f56051f85a9c1` |
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `079da46faac4c3799f21d178f46ac46c532d674b1437487718d0bc9f0b105d5a` |
+| `cad_skill_cli-1.1.9.tar.gz` | `f7d6c6750b4194d4da113ccdcbe3b7b2a01245e186a52c1161ed92f519241525` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `845d60fa95358a628d73a5ca0f1dc9a23abcfa881119a74d5442c383627b5316` |
+| `cad-skill-cli.json` | `b628d755b3ccbeea3029ab07487a4d8d60a3fbeddcc0659d795a00b3b7cab88c` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `a310a415ee71f25faa1272a4762f86bf78dbab4fb7d3b3b03db97cb3d8a2e3b5` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
@@ -89,7 +91,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
-| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `ca54ef8c239ad172…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.55 | `1129e7465a3d0a0e…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -120,11 +122,13 @@ SHA-256：
 
 #### `v1.13.24` — 西门子模块点表、鼠标预览与用户目录兼容
 
-**同版本修订**　引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
+**同版本修订**　西门子和倍福点表都保留所有 X/Y 地址。未接入信号的通道不填写设备号和状态，不自动编写 BS 或 B 系列继电器号。原图明确标出的设备号和“备用”状态照原文保留。
+
+西门子 32DI 的正极母线标为 D101，第 20、40 针标为 D100。32DO 第 19、39 针标为 D101，第 20、40 针标为 D100。其他针位保持原样。新增线号在块外，可单独编辑。请按项目实际供电图核对线号。
+
+引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
 
 西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
-
-保留此前的电源端子文字留白。每只 32DI 省去第 20、40 针旁的 M。每只 32DO 省去四组 L+ 和 M 标注。针号、短引线和回路关系保持原样。图上留白不代表端子未使用。实物接线请按对应型号的端子图核对。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
@@ -135,7 +139,7 @@ SHA-256：
 - 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
 - 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
-- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,862,215 字节）。安装程序未签名。SHA-256 为 `ca54ef8c239ad172555a150dd4eaf3a65319bd78b6ca609c1bb5bca4d20c73d5`。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,864,563 字节）。安装程序未签名。SHA-256 为 `1129e7465a3d0a0e0752f01d107e131a485e101ac798dd6a0a90bc3656e17d1e`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 

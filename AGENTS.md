@@ -17,7 +17,7 @@
 
 ## 同版本修订核对
 
-插件 1.13.24 与 CLI 1.1.9 已更新多列引入接点图读取。安装前请核对本次发布文件的 SHA-256。可用第二列只有“控制电源”和实际接点的图纸副本做预检。核对第一条实际接点是否保留。版本号和 PLC 模板清单无法区分本次同版本更新。
+插件 1.13.24 与 CLI 1.1.9 已更新 PLC 电源线号和空通道显示。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。版本号和 PLC 模板清单无法单独识别这次更新。
 
 ## 执行步骤（Windows x64）
 
@@ -48,7 +48,7 @@
      uv tool install --python 3.12 --force .\cad_skill_cli-<ver>-py3-none-any.whl
      ```
    - 若无 `uv` 但有 `pipx` + Python 3.12+：改用 `pipx install --force .\cad_skill_cli-<ver>-py3-none-any.whl`。
-2. **免 Python / 免 `uv`（单文件 EXE，约 35 MB）**：
+2. **免 Python / 免 `uv`（单文件 EXE，约 28 MB）**：
    - 执行本仓库一键脚本（自动拉取最新 `cli-v*`、校验 SHA-256、安装到 `%LOCALAPPDATA%\CadSkillCli\bin\cad-skill-cli.exe` 并写入用户 `PATH`）：
      ```powershell
      irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
