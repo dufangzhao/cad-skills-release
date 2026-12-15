@@ -17,7 +17,7 @@
 
 ## 同版本修订核对
 
-插件 1.13.24 与 CLI 1.1.9 已调整西门子点表排版。请核对本次发布文件的 SHA-256，并用包含两只以上 I/O 模块的点表检查各列主框顶边是否齐平。本次复用上一版模块块定义，版本号和模板清单都不能单独区分新旧程序。
+插件 1.13.24 与 CLI 1.1.9 已更新多列引入接点图读取。安装前请核对本次发布文件的 SHA-256。可用第二列只有“控制电源”和实际接点的图纸副本做预检。核对第一条实际接点是否保留。版本号和 PLC 模板清单无法区分本次同版本更新。
 
 ## 执行步骤（Windows x64）
 
@@ -48,7 +48,7 @@
      uv tool install --python 3.12 --force .\cad_skill_cli-<ver>-py3-none-any.whl
      ```
    - 若无 `uv` 但有 `pipx` + Python 3.12+：改用 `pipx install --force .\cad_skill_cli-<ver>-py3-none-any.whl`。
-2. **免 Python / 免 `uv`（单文件 EXE，约 28 MB）**：
+2. **免 Python / 免 `uv`（单文件 EXE，约 35 MB）**：
    - 执行本仓库一键脚本（自动拉取最新 `cli-v*`、校验 SHA-256、安装到 `%LOCALAPPDATA%\CadSkillCli\bin\cad-skill-cli.exe` 并写入用户 `PATH`）：
      ```powershell
      irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
@@ -77,14 +77,16 @@
 1. **硬停点 · 禁止强杀 AutoCAD**：
    - 运行 `Get-Process -Name acad, accoreconsole -ErrorAction SilentlyContinue`。
    - 若正在运行：**立即停下**，请用户保存图纸并手动完全退出 AutoCAD 后再继续。**严禁 `Stop-Process` / `taskkill`。**
-2. **下载与 SHA-256 校验**：
+2. **同版本重装核对与旧版卸载**：
+   - 若本机已安装同版本号的旧 `1.13.24`（`AppVersion` 为 `1.13.24`，但本次安装包 SHA-256 不同），先备份 `%LOCALAPPDATA%\CadSkills` 下的个人设置，通过 Windows「设置 → 应用 → 已安装的应用」卸载旧的 **CAD Skills**（确认 AutoCAD 已完全退出），再安装修订后的同版本安装包。
+3. **下载与 SHA-256 校验**：
    - 从最新 `vX.Y.Z` Release 下载 `CadSkills-<ver>-AutoCAD2020-2026-x64.exe` 与 `SHA256.txt` 到 `%USERPROFILE%\Downloads`（或使用 `$env:CAD_SKILL_CLI_WITH_PLUGIN='1'; $env:CAD_SKILL_CLI_PLUGIN_DOWNLOAD_ONLY='1'` 配合 `install.ps1`）。
    - 严格校验 `Get-FileHash -Algorithm SHA256` 与 `SHA256.txt` 一致后，执行 `Unblock-File`。
-3. **启动安装器（UAC 管理员授权）**：
+4. **启动安装器（UAC 管理员授权）**：
    - 交互方式（推荐）：`Start-Process -FilePath "<exe完整路径>" -Wait -PassThru`，请用户在 Windows UAC 弹窗点击「是」并按向导完成安装。
    - 若当前终端已具备管理员权限且用户明确要求静默：可传 `-install -passive -norestart -log "<日志路径>"`。
    - 若当前 Agent 运行在无法弹出 UAC 的沙箱环境：给出已校验好的 EXE 完整路径，请用户手动双击安装，完成后再由你执行核验。
-4. **安全红线**：
+5. **安全红线**：
    - 安装包目前未签名（`NotSigned`，`Medium` 完整性），**严禁**修改 AutoCAD `SECURELOAD`、Windows SmartScreen / Defender 或全局执行策略。
    - 不要修改用户现有图纸文件。
 
