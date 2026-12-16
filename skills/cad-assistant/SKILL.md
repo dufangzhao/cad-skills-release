@@ -13,7 +13,7 @@ description: 用独立 CAD Skill CLI 原生读取活动 AutoCAD 或磁盘 DWG，
 
 发行验收设置 `CLI_ANYTHING_FORCE_INSTALLED=1`，通过已安装命令执行子进程测试。
 
-CLI 1.1.2 按实际端口、格线、导线和文字对齐关系读取端子、电缆、接点及 PLC 输入。同一端子引出组的同值叠字按一项处理。电缆表单格识别到双编号时，按回执定位该格，采购汇总排除该歧义项。
+CLI 按实际端口、格线、导线和文字的归属读取端子、电缆、接点及 PLC 输入。同一端子引出组的同值叠字按一项处理。电缆表单格识别到双编号时，按回执定位该格，采购汇总排除该歧义项。
 
 ## 硬停点（必读，先于任何命令）
 
@@ -78,7 +78,7 @@ CLI 1.1.2 按实际端口、格线、导线和文字对齐关系读取端子、�
 | 结束未决点放 | `cad place-abandon` | 同事查看原图并明确确认后，使用 `--placement-id ID --confirm`。若仍在等待点选，先完成或按 Esc。 |
 | PLC 点表准备 | `plc prepare` | `--from-active selected` 或 `--input`；`--output` |
 | PLC 点表出图 | `plc generate` | `--prepared`（或 `--from-active` / `--input`）`--output` |
-| PLC 点表落图核验 | `plc verify` | `--generated` 配本次回执的 `--placement-id`，或离线用 `--input` 指定已放置的副本。 |
+| PLC 点表核对 | `plc verify` | `--generated` 用本次生成回执的 `output`。点放后配同一回执的 `placement_id`。离线核对用 `--input`。 |
 | 推导电缆表 | `cable derive` | `--input` `--output` |
 | 电缆采购汇总 | `cable survey` | `--input` `--output` |
 | 接点提取 | `contact extract` | `--input` `--profile` `--output` |
@@ -122,7 +122,9 @@ cad-skill-cli terminal export --input ".\图纸\1AA.dxf" --output ".\输出\端�
 
 ## PLC 点表
 
-PLC 点表和接点表导出共用读图能力，但业务边界不同：`contact extract` 的容差一个都不放宽，`plc prepare` 只按 PLC 必填字段做三桶分级。两者绝不混用，也不要用 `contact verify` 顶替 `plc verify`。
+程序按接线确定接点归属。引入看本柜的接收线圈，引出看本柜的接点开关。设备号开头的数字加 `K.` 表示所属控制柜，点后须有设备名。例如 `10K.R1` 属于 10KB。独立供电的开关电源不占地址。实际接点的状态即使叫“开关电源”或“备用”，也保留原文。未用通道保留地址，设备号和状态留空。
+
+先检查 `plc prepare` 回执里的 `cabinets` 和每柜点数。多柜请去掉 `--module-prefix` 及其值。程序会自动按柜分别编号和出图，并把各柜点表并排预览一次。单柜只有在同事明确要求自定义模块号时才传这个参数。
 
 | 同事要的 | 走哪条 | 不要用 |
 |---|---|---|
@@ -134,17 +136,22 @@ PLC 点表和接点表导出共用读图能力，但业务边界不同：`contac
 
 ```powershell
 cad-skill-cli cad active --json
+# 确认活动图与所选对象正确后再继续
 cad-skill-cli plc prepare --from-active selected --snapshot-out ".\诊断\选区快照.dxf" --response ".\诊断\plc-prepare-receipt.json" --output ".\输出\plc-prepared.json"
-cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --module-prefix 1K --output ".\输出\1K_PLC点表.dxf" --place
-# 同事左键点放后，把 generate 回执的 placement_id 存入 $placementId
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --placement-id $placementId
+if ($LASTEXITCODE -ne 0) { throw "请先查看本次点位诊断" }
+cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --output ".\输出\PLC点表.dxf" --place --response ".\诊断\plc-generate.json"
+if ($LASTEXITCODE -ne 0) { throw "请检查本次生成结果，保留错误中的点放编号" }
+$draw = Get-Content -LiteralPath ".\诊断\plc-generate.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+# 等同事在 AutoCAD 左键放置后，再执行下一行
+cad-skill-cli plc verify --generated $draw.output --placement-id $draw.placement_id
 ```
 
-- `plc prepare` 三桶诊断：`ignored_non_plc_fields` 是非 PLC 字段（如 `wire_no`），只记录；`occupied_slot_nearby_notices` 是目标槽位已严格绑定、外部候选全是邻行冲突，只提醒；其余任何 `ka_device` / `status_text` / `contact1` / `contact2` 未绑定、缺字、偏移，或结构、分组错误，或有效接点为 0，都进 `blocking_plc_findings` 并 fail-closed 退出 `2`。引出双触点行必须 `contact1` 与 `contact2` 双槽齐全，缺任一槽同样阻断。
+- 如果只要文件，省略 `--place`。用同一份回执的 `output` 执行 `plc verify --generated $draw.output --input $draw.output`。单柜的 `output` 指向图纸。多柜的 `output` 指向 `.cabinets.json` 分柜清单，每张图的路径在 `cabinets[].output`。请保留清单、全部图纸和每份 DXF 的 `.native.json` 旁证。给回执、点位数据和快照各选一个独立文件名。
+- 读图失败时先看 `errors[].message` 和 `blocking_plc_findings[].details`。按 `column` 和 `affected_rows` 报告受影响的回路、设备或状态原文、接线方向及核对建议。设备号有歧义时列出候选。缺少位置时说明尚未确认。必填设备、状态或双触点任一开关无法确认时，停止生成。`ignored_non_plc_fields` 记录点表不用的字段。`occupied_slot_nearby_notices` 提醒检查相邻行。
 - 引入顶部语义阻断时，先看回执的 `errors[].message` 与 `blocking_plc_findings[]`。若 `details.stage` 为 `incoming_header`，读取 `observed_rows` 中实际候选的文字、语义和 `unrecognized_semantics`。接点提取经 `--evidence-out` 写出的 `findings[]` 也有这些字段。候选的 `from_left`、`below_top` 是读取视图中距状态框左缘、上缘的距离，乘以 `read_scale` 可换回源图单位。向同事说明选区内认出了哪一项、另一项未识别，或候选的顺序与歧义。句柄仅供核对同一来源的快照。旧回执只有通用结构码时，说明具体原因尚未确认。依据选区观察请同事核对顶部文字及位置，只有证据指出选区范围问题时才建议补选。
 - `plc generate` 发布前自检 DXF。`.dxf` 输出同时保留 `.dxf.native.json`。倍率支持 `0.001..1000`，含 `100x`。实际提交 `--place` 后回执带 `placement_state` 和 `placement_id`。
 - 西门子模板 `siemens_s7_1500_32di_32do` 只画一个 1P。默认图面文字为 `CPU 1515-2 PN`。指定其他型号时使用 `--cpu-model`。西门子无需填写电源型号。第一只 I/O 模块从 2P 开始。每只 I/O 的短线、符号、母线、连接点和状态框同属一个块，型号、编号、地址、设备号和状态文字可单独编辑。
-- `$placementId` 填本次 `plc generate --place` 回执的 `placement_id`。`plc verify` 检查原生成文件与本次新增对象，核对完整的点表几何。同时看到 `readback_verified` 和 `evidence_scope=placement` 才报告本次落图。旧编号只用 `--from-active selected --before-handseed HEX` 核对明确选中的图元。旧编号加 `modelspace` 会被拒绝。`evidence_scope=legacy` 和用 `--input` 的离线结果只证明几何匹配。
+- `plc verify` 检查原生成文件与本次新增对象。同时看到 `readback_verified` 和 `evidence_scope=placement` 才报告本次落图。旧编号只用 `--from-active selected --before-handseed HEX` 核对明确选中的图元。`evidence_scope=legacy` 只证明选区匹配。`evidence_scope=files` 只证明文件核对通过。
 - 提交被拒绝、超时或核对回执缺失时，保留这次的 `placement_id`。请同事回原图检查图面和命令提示。只有同事明确确认可以结束未决请求时，才运行 `cad place-abandon --placement-id ID --confirm`。看到 `already_finished` 后用原编号核对正式完成记录。看到 `abandoned` 表示请求已关闭，可以根据图面决定是否另行发起点放。恢复失败时请报告实际错误。禁止自动重新插入、改用其他放置模式或自动改读整图。
 
 ## 新增电气回路画法

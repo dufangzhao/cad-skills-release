@@ -122,12 +122,12 @@ com_error=…（原始 COM 异常文本，不折叠、不改写）
 cad-skill-cli cad active --json
 
 # 2. 预检：只校验输入和活动图纸就绪，不改剪贴板、不开图、不发命令
-cad-skill-cli cad place --input ".\输出\1K_PLC点表.dxf" --dry-run
+cad-skill-cli cad place --input ".\输出\已核对图纸.dxf" --dry-run
 
 # 3. 按默认方式提交粘贴预览。其余两条仅用于指定块插入时
-cad-skill-cli cad place --input ".\输出\1K_PLC点表.dxf"
-cad-skill-cli cad place --input ".\输出\1K_PLC点表.dwg" --mode insert --base-point 120,45
-cad-skill-cli cad place --input ".\输出\1K_PLC点表.dwg" --mode insert --explode
+cad-skill-cli cad place --input ".\输出\已核对图纸.dxf"
+cad-skill-cli cad place --input ".\输出\已核对图纸.dwg" --mode insert --base-point 120,45
+cad-skill-cli cad place --input ".\输出\已核对图纸.dwg" --mode insert --explode
 
 # 4. 把本次回执的 placement_id 存入 $placementId，在同事左键点放后核对
 cad-skill-cli cad place-check --placement-id $placementId --require-placed
@@ -151,7 +151,9 @@ cad-skill-cli cad place-check --placement-id $placementId --require-placed
 
 ## PLC 点表流水线
 
-PLC 点表是独立业务：读图复用 `contact` 链路，但**不放宽 `contact extract` 的任何容差**，也不得为了画点表去改接点提取规则。固定顺序是 `plc prepare → plc generate --place → plc verify`。
+先用 `plc prepare` 核对图上的接点和各柜点数。引入按本柜接收线圈归属，引出按本柜接点开关归属。设备号开头须有数字、`K.` 和设备名。例如 `02K.R1` 属于 02KB。只给模块供电的独立电源不占地址。真实接点即使标为“开关电源”或“备用”，也要保留设备号和状态原文。
+
+多柜一起选就能分别出图。请去掉 `--module-prefix` 及其值，程序会自动按每柜设备号编号。每柜从首个地址开始，未用通道的设备号和状态留空。多柜只提交一次并排预览。只生成文件时，省略 `--place`。
 
 ### plc prepare：接点图转 PLC 点表
 
@@ -161,57 +163,60 @@ cad-skill-cli plc prepare --from-active selected --output ".\输出\plc-prepared
 
 # 从同事当前选区准备，同时留一份可复核快照
 cad-skill-cli plc prepare --from-active selected --snapshot-out ".\诊断\选区快照.dxf" `
-  --output ".\输出\plc-prepared.json"
+  --output ".\输出\plc-prepared.json" --response ".\诊断\plc-prepare.json"
+if ($LASTEXITCODE -ne 0) { throw "请先检查本次点位诊断" }
 
 # 从磁盘 DXF、DWG 或选区 JSON 准备，并显式指定倍率
 cad-skill-cli plc prepare --input ".\图纸\接点图.dxf" --output ".\输出\plc-prepared.json" `
-  --scale 100 --overwrite
+  --scale 100
 ```
 
 | 参数 | 说明 |
 |---|---|
 | `--input <dxf\|dwg\|json>` | 离线输入，与 `--from-active` 二选一 |
 | `--from-active [selected\|modelspace]` | 活动 AutoCAD 选区或模型空间；省略范围时按 `selected`。同事说“我选中的”时只能显式写 `selected` |
-| `--snapshot-out <快照.dxf>` | 保留本次输入的 DXF 快照，后续覆盖重试和复核都用它 |
+| `--snapshot-out <快照.dxf>` | 与 `--from-active` 配合，保留本次输入的 DXF 快照和旁证 |
 | `--acad-console <path>` | 需要离线读取 DWG 或转换 DXF 时指定 Core Console |
 | `--output <plc-prepared.json>` | 产物，`schema` 为 `cad-skills-plc-prepared-v1` |
 | `--scale <float>` | 图纸倍率，`0.001..1000`；不传则按图面推断 |
 | `--overwrite` | 允许覆盖既有 prepared JSON |
 | `--dry-run` | 只预检，不写文件 |
 
-回执含 `di_points`、`do_points`、`di_count`、`do_count`、`suggested_prefix`、`drawing_scale`、`ignored_non_plc_fields`、`occupied_slot_nearby_notices`、`warnings`。诊断按三桶分级：
+成功时检查 `cabinets` 中各柜的 `cabinet`、`device_prefix`、`di_count` 和 `do_count`。`di_points`、`do_points` 与 `point_evidence` 保留逐点来源。多柜时 `suggested_prefix` 为空。`drawing_scale` 是点表的绘图倍率。
 
-| 桶 | 收什么 | 是否阻断 |
+| 诊断字段 | 含义 | 是否阻断 |
 |---|---|---|
 | `ignored_non_plc_fields` | 非 PLC 必填字段（如 `wire_no`、`wire_no1`、`wire_no2`） | 否，只记录 |
-| `occupied_slot_nearby_notices` | 目标槽位已严格绑定有效文字，外部候选全部是邻行冲突 | 否，只提醒 |
-| `blocking_plc_findings` | 其余任何 `ka_device` / `status_text` / `contact1` / `contact2` 未绑定、缺字、偏移、错字高，或结构、分组错误，或有效接点为 `0` | 是，fail-closed 退出 `2` |
+| `occupied_slot_nearby_notices` | 本行已有确定的文字，其他候选与邻行冲突 | 否，只提醒 |
+| `blocking_plc_findings` | 回路、设备号、状态或双触点的任一开关无法确认，或没有可绘制的接点 | 是，退出 `2` |
 
-被 `blocking_plc_findings` 阻断时，按诊断补选或回 CAD 修图后重跑；不要改规则、不要手改 prepared JSON 绕过，也不要把阻断说成“差不多能用”。
+失败时先读 `errors[].message`。若 `blocking_plc_findings[].details` 有 `column` 和 `affected_rows`，逐行转述实际设备号、状态、接线方向和建议。设备号有歧义时列出候选。顶部说明有问题时查看 `observed_rows` 和 `unrecognized_semantics`。只有证据指出选区不完整时才建议补选。不要猜柜号或手改点位文件。
 
 ### plc generate：生成 PLC 点表图纸
 
-```powershell
-# 从已准备的 JSON 出图（推荐：先看清 prepare 回执再生成）
-cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template becker_el `
-  --module-prefix 1K --output ".\输出\1K_PLC点表.dxf"
+按需要选择下面一种命令。每次使用新的回执文件名，避免读到之前的结果。
 
-# 西门子 1P 和 32 路模块，可按需自定义柜号和 CPU 型号
+```powershell
+# 从点位文件生成倍福点表
+cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template becker_el `
+  --output ".\输出\PLC点表.dxf" --response ".\诊断\plc-generate.json"
+
+# 西门子 1P 和 32 路模块，可按需自定义 CPU 型号
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template siemens_s7_1500_32di_32do `
-  --module-prefix 1K --cpu-model "1515-2 PN" --output ".\输出\1K_西门子点表.dwg"
+  --cpu-model "1515-2 PN" --output ".\输出\西门子点表.dwg" --response ".\诊断\plc-generate.json"
 
 # 一键从选区准备并出图，同时保留 prepared JSON 和快照
 cad-skill-cli plc generate --from-active selected --prepared-out ".\输出\plc-prepared.json" `
-  --snapshot-out ".\诊断\选区快照.dxf" --module-prefix 1K --scale 100 `
-  --output ".\输出\1K_PLC点表.dwg"
+  --snapshot-out ".\诊断\选区快照.dxf" --scale 100 `
+  --output ".\输出\PLC点表.dwg" --response ".\诊断\plc-generate.json"
 
 # 出图并启动粘贴预览。同事左键放置或按 Esc 取消
-cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --module-prefix 1K `
-  --output ".\输出\1K_PLC点表.dxf" --place --base-point 0,0
+cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
+  --output ".\输出\PLC点表.dxf" --place --base-point 0,0 --response ".\诊断\plc-generate.json"
 
 # 预演：只校验模板、通道数与目标路径
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
-  --output ".\输出\1K_PLC点表.dxf" --dry-run
+  --output ".\输出\PLC点表.dxf" --dry-run
 ```
 
 | 参数 | 说明 |
@@ -219,9 +224,9 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
 | `--prepared <plc-prepared.json>` | 复用 `plc prepare` 的结果，与 `--input` / `--from-active` 互斥 |
 | `--input <dxf\|dwg\|json>` / `--from-active [selected\|modelspace]` | 一键模式，与 `--prepared` 二选一；`--from-active` 省略范围时按 `selected` |
 | `--prepared-out <plc-prepared.json>` | 一键模式下另存 prepared JSON，不能与 `--prepared` 同用 |
-| `--snapshot-out <快照.dxf>` | 一键模式下保留输入快照，不能与 `--prepared` 同用 |
+| `--snapshot-out <快照.dxf>` | 只与 `--from-active` 配合保留输入快照 |
 | `--template <name>` | `becker_el` 为默认倍福 16DI／16DO。西门子 S7-1500 32DI／32DO（40 针）使用 `siemens_s7_1500_32di_32do` |
-| `--module-prefix <text>` | 模块号前缀，如 `1K` |
+| `--module-prefix <text>` | 仅限单柜自定义模块编号。多柜传入此参数会停止生成 |
 | `--cpu-model` | CPU 型号。西门子默认 `1515-2 PN`，图面显示 `CPU 1515-2 PN`，输入型号即可 |
 | `--power-model` | 倍福电源模块型号。西门子省略此参数 |
 | `--di-module-name` / `--do-module-name` | DI 与 DO 模块型号，默认取模板 |
@@ -234,26 +239,36 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
 | `--acad-console <path>` | 输出 DWG 或需要暂存时指定 Core Console |
 | `--overwrite` / `--dry-run` | 覆盖既有产物 / 只预检 |
 
-`--prepared` 与 `--input` / `--from-active` 互斥。`--prepared-out`、`--snapshot-out` 只能配图纸输入。发布前回读模块、通道、文字和几何。指定 `--place` 并提交命令后，回执带 `placement_id` 和 `placement_state="awaiting_placement"`。
+单柜的 `output` 指向图纸。多柜的 `output` 指向 `.cabinets.json` 清单，`cabinets[].output` 分别指向每张图纸。请将清单、全部图纸和每份 DXF 的 `.native.json` 旁证放在同一目录。请为 `--response`、`--snapshot-out` 和 `--prepared-out` 各选独立路径。指定 `--place` 并提交命令后，回执带 `placement_id` 和 `placement_state="awaiting_placement"`。
 
 西门子只画一个 1P。第一个 DI 紧贴 1P 主框底边，并从 2P 开始编号。DO 接续编号。只有 DO 时，第一只 DO 为 2P。每只 I/O 是一个块，内含针脚短线、接点或线圈符号、母线、连接点和状态框。DWG 的状态框在模块块内保留关联阵列。DXF 的状态框在模块块内保留四行块阵列。型号、模块号、地址、设备号和状态文字仍可单独编辑。
 
 ### plc verify：落图回读核验
 
 ```powershell
-# 同事左键点放后，使用本次回执的 placement_id
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --placement-id $placementId
+# 在本次实际生成命令后立刻检查结果。预演不写文件
+if ($LASTEXITCODE -ne 0) { throw "请核对本次生成错误，保留错误中的点放编号" }
+$draw = Get-Content -LiteralPath ".\诊断\plc-generate.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+if (-not $draw.success -or -not $draw.output) { throw "本次没有生成可核对的文件" }
 
-# 离线核对已落图的副本（不接受任何活动图参数）
-cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --input ".\输出\已落图.dxf"
+# 只检查本次生成的文件，单柜和多柜用法相同
+cad-skill-cli plc verify --generated $draw.output --input $draw.output
+
+# 仅在使用 --place 且同事左键放置后，按本次编号核对新增对象
+cad-skill-cli plc verify --generated $draw.output --placement-id $draw.placement_id
+
+# 有独立的已落图副本时，也可以离线核对该副本
+cad-skill-cli plc verify --generated $draw.output --input ".\输出\已落图.dxf"
 ```
 
 | 参数 | 说明 |
 |---|---|
-| `--generated <plc.dxf\|plc.dwg>` | 必填，本次生成的 PLC 点表；先做模板级完整重建校验 |
+| `--generated <plc.dxf\|plc.dwg\|*.cabinets.json>` | 必填，照用生成回执的 `output` |
 | `--placement-id <ID>` | 本次点放回执的标识。AutoCAD 只导出本次新增对象及其依赖块。 |
 | `--snapshot-out <快照.dxf>` | 仅活动核对可用，保留本次回读快照 |
-| `--input <placed.dxf\|placed.dwg>` | 离线核对已落图的副本。 |
+| `--input <placed.dxf\|placed.dwg\|*.cabinets.json>` | 离线核对图纸或整组分柜文件。 |
+
+整组核对会按生成时的原始点位重算柜数、次序和各柜点数。程序逐柜核对模块号、地址、设备、状态、绘图倍率及 DXF 旁证。清单或成员缺失时先找回完整文件。旧清单缺少原始点位时，用原点位文件重新生成整组。只核对其中一张图不能证明其他柜齐全。
 
 `--generated` 必须是本次点放的原生成文件。核对会检查对应模板、图层、字体、模块布局和逐项几何。旧版西门子原生成图会按旧图的模块和阵列结构核对。旧编号只接受 `--from-active selected --before-handseed HEX`，核对明确选中的内容。使用 `--from-active modelspace --before-handseed HEX` 会在读图前被拒绝。旧回执只能证明几何匹配，`evidence_scope` 为 `legacy`。
 
@@ -266,7 +281,7 @@ cad-skill-cli plc verify --generated ".\输出\1K_PLC点表.dxf" --input ".\输�
 | `awaiting_placement` | `False` | `2` | 还没点放或命令未结束；等同事左键点放后重跑 |
 | `cancelled` | `False` | `2` | 本次点放已取消，确认图纸现状后可重新发起。 |
 | `abandoned` | `False` | `2` | 本次未决请求已结束。 |
-| `readback_mismatch` | `False` | `2` | 图元增加了，但模块、通道、文字或倍率对不上；按回执差异查图 |
-| `readback_verified` | `True` | `0` | 模块标题、通道号、设备/状态/接点文字多重集、几何数量增量与倍率全部一致 |
+| `readback_mismatch` | `False` | `2` | 清单、文件或新增对象核对失败，按本次回执检查 |
+| `readback_verified` | `True` | `0` | 当前范围内的核对通过，还需查看 `evidence_scope` |
 
-只有同时出现 `readback_verified` 和 `evidence_scope=placement` 才能说“本次已落图”。旧回执的 `evidence_scope=legacy` 或用 `--input` 离线核对时，即便退出 `0`，也只汇报几何匹配。核验支持 `pasteclip` 与 `insert --explode` 的顶层实体，以及 `insert` 保留的外层块引用。
+只有同时出现 `readback_verified` 和 `evidence_scope=placement` 才能说“本次已落图”。`evidence_scope=legacy` 只证明选区匹配。`evidence_scope=files` 只证明离线文件通过核对。核验支持 `pasteclip` 与 `insert --explode` 的顶层实体，以及 `insert` 保留的外层块引用。

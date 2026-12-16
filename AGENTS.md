@@ -17,7 +17,7 @@
 
 ## 同版本修订核对
 
-插件 1.13.24 与 CLI 1.1.9 已更新 PLC 电源线号和空通道显示。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。版本号和 PLC 模板清单无法单独识别这次更新。
+插件 1.13.24 与 CLI 1.1.9 已更新接点识别和报错提示。可用带独立开关电源的接点图副本检查点数。独立供电回路不占 PLC 地址。若框选了多柜接点，逐柜核实点表路径、柜号、点数和首地址。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。版本号和 PLC 模板清单无法单独识别这次更新。
 
 ## 执行步骤（Windows x64）
 
@@ -48,7 +48,7 @@
      uv tool install --python 3.12 --force .\cad_skill_cli-<ver>-py3-none-any.whl
      ```
    - 若无 `uv` 但有 `pipx` + Python 3.12+：改用 `pipx install --force .\cad_skill_cli-<ver>-py3-none-any.whl`。
-2. **免 Python / 免 `uv`（单文件 EXE，约 28 MB）**：
+2. **免 Python / 免 `uv`（单文件 EXE，约 43 MB）**：
    - 执行本仓库一键脚本（自动拉取最新 `cli-v*`、校验 SHA-256、安装到 `%LOCALAPPDATA%\CadSkillCli\bin\cad-skill-cli.exe` 并写入用户 `PATH`）：
      ```powershell
      irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
