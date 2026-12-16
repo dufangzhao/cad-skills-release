@@ -205,6 +205,10 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template be
 cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template siemens_s7_1500_32di_32do `
   --cpu-model "1515-2 PN" --output ".\输出\西门子点表.dwg" --response ".\诊断\plc-generate.json"
 
+# 混选时每个纯 DO 柜从 10P 开始。含 DI 的柜仍按原规则编号
+cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" --template becker_el `
+  --do-start-module 10 --output ".\输出\分柜点表.dxf" --response ".\诊断\分柜出图.json"
+
 # 一键从选区准备并出图，同时保留 prepared JSON 和快照
 cad-skill-cli plc generate --from-active selected --prepared-out ".\输出\plc-prepared.json" `
   --snapshot-out ".\诊断\选区快照.dxf" --scale 100 `
@@ -229,6 +233,7 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
 | `--module-prefix <text>` | 仅限单柜自定义模块编号。多柜传入此参数会停止生成 |
 | `--cpu-model` | CPU 型号。西门子默认 `1515-2 PN`，图面显示 `CPU 1515-2 PN`，输入型号即可 |
 | `--power-model` | 倍福电源模块型号。西门子省略此参数 |
+| `--do-start-module <1..999>` | 各纯 DO 柜的起始模块号，默认 `1`。混选时只对纯 DO 柜生效。所有柜均含 DI 时禁止指定 |
 | `--di-module-name` / `--do-module-name` | DI 与 DO 模块型号，默认取模板 |
 | `--di-channels` / `--do-channels` | 每个模块的通道数 |
 | `--scale <float>` | 图纸倍率，`0.001..1000`，含 `100x` |
@@ -241,7 +246,9 @@ cad-skill-cli plc generate --prepared ".\输出\plc-prepared.json" `
 
 单柜的 `output` 指向图纸。多柜的 `output` 指向 `.cabinets.json` 清单，`cabinets[].output` 分别指向每张图纸。请将清单、全部图纸和每份 DXF 的 `.native.json` 旁证放在同一目录。请为 `--response`、`--snapshot-out` 和 `--prepared-out` 各选独立路径。指定 `--place` 并提交命令后，回执带 `placement_id` 和 `placement_state="awaiting_placement"`。
 
-西门子只画一个 1P。第一个 DI 紧贴 1P 主框底边，并从 2P 开始编号。DO 接续编号。只有 DO 时，第一只 DO 为 2P。每只 I/O 是一个块，内含针脚短线、接点或线圈符号、母线、连接点和状态框。DWG 的状态框在模块块内保留关联阵列。DXF 的状态框在模块块内保留四行块阵列。型号、模块号、地址、设备号和状态文字仍可单独编辑。
+纯 DO 柜不画 CPU 或电源模块。首块 DO 从第一列顶端开始。西门子每列一块，倍福每列最多三块。请逐柜检查回执里的 `has_controller` 和 `do_start_module`。含 DI 柜的起始号字段为 `null`。
+
+西门子含 DI 的柜只画一个 1P。第一个 DI 紧贴 1P 主框底边，并从 2P 开始编号。DO 接续编号。每只西门子 I/O 是一个块，内含针脚短线、接点或线圈符号、母线、连接点和状态框。DWG 的状态框在模块块内保留关联阵列。DXF 的状态框在模块块内保留四行块阵列。型号、模块号、地址、设备号和状态文字仍可单独编辑。
 
 ### plc verify：落图回读核验
 
@@ -269,6 +276,10 @@ cad-skill-cli plc verify --generated $draw.output --input ".\输出\已落图.dx
 | `--input <placed.dxf\|placed.dwg\|*.cabinets.json>` | 离线核对图纸或整组分柜文件。 |
 
 整组核对会按生成时的原始点位重算柜数、次序和各柜点数。程序逐柜核对模块号、地址、设备、状态、绘图倍率及 DXF 旁证。清单或成员缺失时先找回完整文件。旧清单缺少原始点位时，用原点位文件重新生成整组。只核对其中一张图不能证明其他柜齐全。
+
+单柜离线核对会检查已有的 DXF 旁证。若旁证与 DXF 不匹配，请找回原配文件。回执中 `reference_evidence=dxf_pair` 表示已核对参考图的配套旁证。`reference_evidence=drawing` 表示从图面读取参考值。同一份无旁证图纸自检时，整套连续改号仍可能符合模板。要核对出图时的起始号，请将原生成文件作为 `--generated`，将待查副本作为 `--input`。也可核对生成回执与核验回执中的 `do_start_module`。
+
+一张图可以包含多张独立点表。请用完整的历史点表核对旧图。含 CPU 点表里的 DO 部分不能单独充当纯 DO 点表。无 CPU 的西门子图必须保留 D100 和 D101 线号，模块内对应的电源端子文字区应留空。
 
 `--generated` 必须是本次点放的原生成文件。核对会检查对应模板、图层、字体、模块布局和逐项几何。旧版西门子原生成图会按旧图的模块和阵列结构核对。旧编号只接受 `--from-active selected --before-handseed HEX`，核对明确选中的内容。使用 `--from-active modelspace --before-handseed HEX` 会在读图前被拒绝。旧回执只能证明几何匹配，`evidence_scope` 为 `legacy`。
 

@@ -11,15 +11,23 @@
 
 | 版本 | 形态 | 核心变更 | Release |
 |---|---|---|---|
-| **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 西门子整块点表、接点表出图、选区粘贴预览与按编号核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
+| **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 矩形阵列接点识别、纯 DO 起始模块号、点表预览与核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
 | **`cli-v1.1.2`** | Windows x64 EXE / Wheel / Scoop / Skill | 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图） | [cli-v1.1.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
 | **`cli-v1.1.1`** | Windows x64 EXE / Wheel / Scoop / Skill | 交互落图（cad place / place-check）、原生渲染、端子反绘与独立 PLC 域 | [cli-v1.1.1](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
 | **`cli-v1.1.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 原生 AutoCAD COM 活动选区 + Core Console 离线 DWG 双后端 | [cli-v1.1.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) |
 | **`cli-v1.0.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 首个独立白盒 CLI + 内置 AI Skill 分发版 | [cli-v1.0.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.0.0) |
 
-### `cli-v1.1.9` — 西门子模块与预览放置
+### `cli-v1.1.9` — 引出接点识别、纯 DO 点表与预览放置
 
-**同版本修订**　端子图按实际格线、端口、引出线和短接关系读表。核对接点与端子时，会保留原柜号、设备号和线号，区分不同图面上的同号端子排。
+**同版本修订**　现在可以读取用矩形阵列绘制的引出接点表。状态格和目标柜框分别绘制、沿边拼接时，程序按实际接线和格线归属提取接点。公共端保留在接点表中，不占用输出地址。
+
+如果一个柜只有数字输出（DO），西门子和倍福都会把第一块 DO 模块画在左上角。图中省去 CPU，倍福的电源模块也一并省去。默认从 1P 开始编号。改成 10P 后，后面的模块依次为 11P、12P。模块号的变化不影响 Y 地址。
+
+在 `plc generate` 命令后加 `--do-start-module 10` 即可从 10P 开始。起始号可以填 1 到 999 之间的整数。所有柜都含 DI 时，请省略这个参数。
+
+一次选中多个柜时，起始号只对纯 DO 柜生效。含数字输入（DI）的柜保留原来的控制器和编号。
+
+端子图按实际格线、端口、引出线和短接关系读表。核对接点与端子时，会保留原柜号、设备号和线号，区分不同图面上的同号端子排。
 
 从分柜原理图生成引出接点时，程序沿实际接线查找开关和线号，并按格线确定状态文字。分支线号互相冲突时，先核对原图再出表。
 
@@ -35,13 +43,13 @@
 
 引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
 
-西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
+含 DI 的西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
 #### 西门子点表和接点绘图
 
-- 西门子 S7-1500 只画一个 1P，默认显示 `CPU 1515-2 PN`，无需填写电源型号。第一个输入或输出模块从 2P 开始。
+- 含 DI 的西门子 S7-1500 点表只画一个 1P，默认显示 `CPU 1515-2 PN`，无需填写电源型号。第一个输入模块从 2P 开始。
 - 每只 32 路模块的短线、符号、母线、红点和四组状态框都在同一个块中。型号、位号、地址、设备号和状态文字可单独修改。
 - 按接线和实际状态格识别引入接点。支持“微型断路器”表头。接点 Excel 可通过 `contact plan` 和 `contact draw` 生成图纸。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
@@ -52,11 +60,11 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `cad_skill_cli-1.1.9-py3-none-any.whl` | `3ccabde027e8020adea57eae68ead1845cbc48bb65e6ba18cc1bc2201b3ccaf8` |
-| `cad_skill_cli-1.1.9.tar.gz` | `7fce9235ab479e066e3e32867b17951476066fe47d8e7156fd76807fd1998f46` |
-| `cad-skill-cli-1.1.9-win-x64.exe` | `12491e3868166cd8b5d562283b19bdeb67b50079e64bc28d3b6bb4228e17e8d8` |
-| `cad-skill-cli.json` | `2c0b121bfb3be08a079442177d0dd172c7a3da7de7b4b890e186c1c83950f710` |
-| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `e1526c424d660e4a70b38d3ea366eba7b227a504decd1fd0492d674e335126b7` |
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `b43a2ea160c468e47aeee7e0c2771c3726a2595f27222bbf85f40e87262c343d` |
+| `cad_skill_cli-1.1.9.tar.gz` | `043de567f927d18b0b54483eb3fd9e8c34b21a89acbb31a03df82fd5ec0a6cc6` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `8c9db0b6c8752d6ae10ba69c204decf333c46114f57409bb9cb5387d3c083ad4` |
+| `cad-skill-cli.json` | `844de7723754fbc508f22613512762dd0abfc3c8c27e9c0c591b6b25c0f02d1f` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `bfde775c23d9c570e23cecf7668eb405dd55551a2f0f95ff24debcfbdbfac90c` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
@@ -101,7 +109,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
-| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.63 | `bf390fca1b4b68cd…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.63 | `539a650dfd79bd4a…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -130,9 +138,17 @@ SHA-256：
 
 ### 各版本变更说明与完整 SHA-256
 
-#### `v1.13.24` — 西门子模块点表、鼠标预览与用户目录兼容
+#### `v1.13.24` — 引出接点识别、纯 DO 点表与鼠标预览
 
-**同版本修订**　端子图按实际格线、端口、引出线和短接关系读表。核对接点与端子时，会保留原柜号、设备号和线号，区分不同图面上的同号端子排。
+**同版本修订**　现在可以读取用矩形阵列绘制的引出接点表。状态格和目标柜框分别绘制、沿边拼接时，程序按实际接线和格线归属提取接点。公共端保留在接点表中，不占用输出地址。
+
+如果一个柜只有数字输出（DO），西门子和倍福都会把第一块 DO 模块画在左上角。图中省去 CPU，倍福的电源模块也一并省去。默认从 1P 开始编号。改成 10P 后，后面的模块依次为 11P、12P。模块号的变化不影响 Y 地址。
+
+在绘图选项里将「DO 起始模块号」填为 10 即可从 10P 开始。可填 1 到 999 之间的整数。每次新建点表时默认填 1。
+
+一次选中多个柜时，起始号只对纯 DO 柜生效。含数字输入（DI）的柜保留原来的控制器和编号。
+
+端子图按实际格线、端口、引出线和短接关系读表。核对接点与端子时，会保留原柜号、设备号和线号，区分不同图面上的同号端子排。
 
 从分柜原理图生成引出接点时，程序沿实际接线查找开关和线号，并按格线确定状态文字。分支线号互相冲突时，先核对原图再出表。
 
@@ -148,18 +164,18 @@ SHA-256：
 
 引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
 
-西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
+含 DI 的西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
 
 西门子型号与 32 Digital 说明的中心距由 2 mm 增加到 2.5 mm。字高保持 2 mm。2 倍图纸的中心距为 5 mm。下载时请核对本页所列的新校验值。
 
-- 西门子 S7-1500 使用单独的 1P，默认显示 `CPU 1515-2 PN`。无需填写电源型号。第一只 I/O 模块从 2P 开始。
+- 含 DI 的西门子 S7-1500 点表使用单独的 1P，默认显示 `CPU 1515-2 PN`。无需填写电源型号。第一只 I/O 模块从 2P 开始。
 - 32 路模块将端点、信号符号、母线、红点和四组八格状态框放在一个块内。每一路的地址、设备号和状态文字可独立修改。
 - 引入接点按实际接线和状态格识别。表头支持“微型断路器”。当同一格出现多个候选时，问题清单会提供定位信息。
 - 在当前图中放置时显示跟随鼠标的预览。左键确认，Esc 取消。允许重叠。放置不再逐个读取已有图元。
 - 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
 - 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
-- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,939,271 字节）。安装程序未签名。SHA-256 为 `bf390fca1b4b68cd9ea479e91b8403bb6635df9812ced8cbf8818e4dec8cc3a7`。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,944,647 字节）。安装程序未签名。SHA-256 为 `539a650dfd79bd4a33597c24e0884ff11050a68f8a1f296a3b3a1d7d2a66817e`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 

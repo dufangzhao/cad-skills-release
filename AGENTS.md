@@ -17,6 +17,8 @@
 
 ## 同版本修订核对
 
+用闭合矩形阵列组成的接点图副本核对各列的状态、设备号和公共端。纯 DO 点表从第一列左上角开始绘制，西门子与倍福均省去 CPU，倍福同时省去电源模块。可用默认 1P 和 `--do-start-module 10` 试画。起始编号只作用于纯 DO 柜。含 DI 的柜应保留控制器。多柜点放后，向 `plc verify --generated` 传入生成结果中 `output` 指向的清单。
+
 插件 1.13.24 与 CLI 1.1.9 已更新接点识别和报错提示。可用带独立开关电源的接点图副本检查点数。独立供电回路不占 PLC 地址。若框选了多柜接点，逐柜核实点表路径、柜号、点数和首地址。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。版本号和 PLC 模板清单无法单独识别这次更新。
 
 ## 执行步骤（Windows x64）
@@ -64,12 +66,12 @@
   - Agents 通用目录：`cad-skill-cli skill install --client agents`
   - Cursor：`cad-skill-cli skill install --target "$env:USERPROFILE\.cursor\skills"`
   - DSH：`cad-skill-cli skill install --target "$env:USERPROFILE\.dsh\skills"`
-  - Magpie 默认目录先预演 `cad-skill-cli skill install --target "$env:USERPROFILE\.config\magpie\library\skills" --dry-run`，按实际配置核对后再安装。
+  - 首次安装到 Magpie 默认目录时，先预演 `cad-skill-cli skill install --target "$env:USERPROFILE\.config\magpie\library\skills" --dry-run`，按实际配置核对后再安装。
   - 其他客户端 / 自定义目录：`cad-skill-cli skill install --target "<当前客户端skills目录>"`
 - **软链接 / 统一技能库保护（如 Magpie）**：
   - `cad-skill-cli skill install --overwrite` 会拒绝覆盖符号链接/目录联接。
   - 若发现客户端 `skills` 目录是软链接指向统一库（例如 `~/.config/magpie/library/skills`），先核实真实目标路径，再对该真实目录执行 `--target "<真实目录>" --overwrite`，**不要**破坏软链接本身。
-- **更新既有 Skill**：先执行 `--dry-run` 核对目标，再加 `--overwrite` 覆盖。
+- **更新已有技能时**，先备份自行修改的文件。预演时同时加上 `--dry-run --overwrite`。确认目标目录无误后，去掉 `--dry-run`，保留 `--overwrite` 再执行安装。
 - **备选（仅导入 Skill、暂未装 CLI 时）**：本仓库 `skills/` 目录包含与当前 `cli-v*` Release 同步的 `cad-assistant` 和 `cad-rule-maintainer`，支持 `npx skills add dufangzhao/cad-skills-release` 或直接复制。
 
 ### Step 4 · 安装 AutoCAD 离线插件（按需）

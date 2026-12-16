@@ -150,8 +150,10 @@ cad-skill-cli plc verify --generated $draw.output --placement-id $draw.placement
 - 读图失败时先看 `errors[].message` 和 `blocking_plc_findings[].details`。按 `column` 和 `affected_rows` 报告受影响的回路、设备或状态原文、接线方向及核对建议。设备号有歧义时列出候选。缺少位置时说明尚未确认。必填设备、状态或双触点任一开关无法确认时，停止生成。`ignored_non_plc_fields` 记录点表不用的字段。`occupied_slot_nearby_notices` 提醒检查相邻行。
 - 引入顶部语义阻断时，先看回执的 `errors[].message` 与 `blocking_plc_findings[]`。若 `details.stage` 为 `incoming_header`，读取 `observed_rows` 中实际候选的文字、语义和 `unrecognized_semantics`。接点提取经 `--evidence-out` 写出的 `findings[]` 也有这些字段。候选的 `from_left`、`below_top` 是读取视图中距状态框左缘、上缘的距离，乘以 `read_scale` 可换回源图单位。向同事说明选区内认出了哪一项、另一项未识别，或候选的顺序与歧义。句柄仅供核对同一来源的快照。旧回执只有通用结构码时，说明具体原因尚未确认。依据选区观察请同事核对顶部文字及位置，只有证据指出选区范围问题时才建议补选。
 - `plc generate` 发布前自检 DXF。`.dxf` 输出同时保留 `.dxf.native.json`。倍率支持 `0.001..1000`，含 `100x`。实际提交 `--place` 后回执带 `placement_state` 和 `placement_id`。
-- 西门子模板 `siemens_s7_1500_32di_32do` 只画一个 1P。默认图面文字为 `CPU 1515-2 PN`。指定其他型号时使用 `--cpu-model`。西门子无需填写电源型号。第一只 I/O 模块从 2P 开始。每只 I/O 的短线、符号、母线、连接点和状态框同属一个块，型号、编号、地址、设备号和状态文字可单独编辑。
+- 程序按柜决定是否画 CPU。含 DI 的柜按原规则编号。西门子模板 `siemens_s7_1500_32di_32do` 的 1P 默认为 `CPU 1515-2 PN`，首只 DI 从 2P 开始。其他型号用 `--cpu-model` 指定，无需填写电源型号。西门子每只 I/O 的短线、符号、母线、连接点和状态框同属一个块。型号、编号、地址、设备号和状态文字可单独编辑。
+- 西门子和倍福的纯 DO 柜都省去 CPU 和电源模块。每柜默认从 1P 起排。`--do-start-module 10` 让每个纯 DO 柜从 10P 开始。起始号限 1 到 999 的整数。混选时该参数只对纯 DO 柜生效。所有柜均含 DI 时不能指定它。
 - `plc verify` 检查原生成文件与本次新增对象。同时看到 `readback_verified` 和 `evidence_scope=placement` 才报告本次落图。旧编号只用 `--from-active selected --before-handseed HEX` 核对明确选中的图元。`evidence_scope=legacy` 只证明选区匹配。`evidence_scope=files` 只证明文件核对通过。
+- 请保留原生成文件和配套的 `.dxf.native.json`。离线核对时，若旁证与图纸不符，请找回生成时的文件。只有一份不带旁证的图纸时，同文件自检只能检查图内是否一致。要确认起始号与出图时一致，请对照原回执的 `do_start_module` 或用原图核对改动后的副本。
 - 提交被拒绝、超时或核对回执缺失时，保留这次的 `placement_id`。请同事回原图检查图面和命令提示。只有同事明确确认可以结束未决请求时，才运行 `cad place-abandon --placement-id ID --confirm`。看到 `already_finished` 后用原编号核对正式完成记录。看到 `abandoned` 表示请求已关闭，可以根据图面决定是否另行发起点放。恢复失败时请报告实际错误。禁止自动重新插入、改用其他放置模式或自动改读整图。
 
 ## 新增电气回路画法

@@ -10,7 +10,19 @@
 
 ---
 
-## 同版本更新方法
+## 引出接点识别与纯 DO 点表
+
+现在可以读取用矩形阵列绘制的引出接点表。状态格和目标柜框分别绘制、沿边拼接时，程序按实际接线和格线归属提取接点。公共端保留在接点表中，不占用输出地址。如果程序提示某列接线不完整，请核对提示中的设备，并将开关两侧的导线和对应状态格一起框选。
+
+如果一个柜只有数字输出（DO），西门子和倍福都会把第一块 DO 模块画在左上角。图中省去 CPU，倍福的电源模块也一并省去。默认从 1P 开始编号。改成 10P 后，后面的模块依次为 11P、12P。模块号的变化不影响 Y 地址。
+
+在插件的「DO 起始模块号」里填写数字，或在 CLI 的 `plc generate` 命令后加 `--do-start-module 10`。起始号可以填 1 到 999 之间的整数。所有柜都含 DI 时，请省略这个参数。
+
+一次选中多个柜时，起始号只对纯 DO 柜生效。含数字输入（DI）的柜保留原来的控制器和编号。
+
+核对模块编号时，请保留出图时生成的点表和配套文件。离线核对时，`--generated` 使用生成回执中 `output` 指向的点表图纸或分柜清单。`--input` 使用待核对的图纸或清单。单独一份没有配套记录的图纸可以检查编号是否连续，无法证明出图时填写的起始号。
+
+## 接点、端子与点表的读取规则
 
 端子图按实际格线、端口、引出线和短接关系读表。核对接点与端子时，会保留原柜号、设备号和线号，区分不同图面上的同号端子排。
 
@@ -28,9 +40,11 @@
 
 引入接点图支持多列重复标注“控制电源”。程序按每一列顶部的实际接线识别首列。续列可以带一行“控制电源”，也可以直接从接点开始。电源行不会占用 PLC 地址，电源行下方的第一条接点会保留。
 
-西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
+含 DI 的西门子点表从 1P 控制器主框的底边开始排列所有 DI、DO 模块。后续各列与第一列的 DI 顶边对齐。模块编号、地址、设备号和状态文字随模块一起移动。原有图纸不自动改动。
 
 标准倍率下，型号和 32 Digital 说明的中心距为 2.5 mm。字体和字高保持原样。核对本次更新时，请检查下载页的 SHA-256 和新生成的点表。
+
+## 同版本更新方法
 
 - **插件**　保存图纸并退出 AutoCAD。若已安装较早的 1.13.24，先备份设置，通过 Windows「已安装的应用」卸载旧的 CAD Skills，再安装此页的修订包。
 - **单文件 CLI**　重新下载并覆盖旧 EXE。也可以重新运行下方的一键脚本。
@@ -132,14 +146,14 @@ cad-skill-cli skill install --client codex --overwrite
 
 ### 安装与升级
 
-1. 保存当前图纸并**完全退出 AutoCAD**。
+1. 保存当前图纸并**完全退出 AutoCAD**。若要重装同版本的插件，请先按上文的[同版本更新方法](#同版本更新方法)备份设置并卸载旧包。
 2. 从 [v1.13.24 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) 下载并**双击** `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
 3. 重新启动 AutoCAD 并打开图纸，顶部菜单栏自动显示 **CAD技能** 菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
 
 ### 常用菜单入口
 
 - **端子 / 电缆 / 接点转换与反绘**：框选目标内容后，从 **CAD技能** 对应子菜单导出、汇总或反绘插入当前图纸。预览随鼠标移动，左键确认，Esc 取消。允许重叠，请自行判断放置位置。
-- **I/O 点表图**：**CAD技能 → I/O点表 → 选中接点图 -> 生成PLC点表图…**（命令 `CPS_PLC_POINT_TABLE`）。西门子控制器只占 1P，首个输入或输出模块从 2P 起。每只模块的固定图形可整体选中，地址和状态文字可以单独编辑。
+- **I/O 点表图**：**CAD技能 → I/O点表 → 选中接点图 -> 生成PLC点表图…**（命令 `CPS_PLC_POINT_TABLE`）。含 DI 的西门子点表从 2P 开始画输入模块。纯 DO 点表默认从 1P 开始。每只模块的固定图形可整体选中，地址和状态文字可以单独编辑。
 - **跨资料审图与图面标注**：**CAD技能 → 校验…**（命令 `CPS_VALIDATE`），输出离线 HTML 报告并可选将问题标注到 `CADSKILLS-审图问题` 图层。
 
 ---
@@ -154,7 +168,7 @@ cad-skill-cli skill install --client codex --overwrite
 
 ### 常用命令行示例
 
-以下示例按任务分别执行。西门子点表默认显示 `CPU 1515-2 PN`，无需填写电源型号。每只模块的母线和状态框都在块内。省略生成命令的 `--place` 时只写文件。点放允许重叠。核对点表时请确认结果同时包含 `readback_verified` 与 `evidence_scope=placement`。
+以下示例按任务分别执行。含 DI 的西门子点表默认显示 `CPU 1515-2 PN`，无需填写电源型号。每只模块的母线和状态框都在块内。省略生成命令的 `--place` 时只写文件。点放允许重叠。核对点表时请确认结果同时包含 `readback_verified` 与 `evidence_scope=placement`。
 
 ```powershell
 cad-skill-cli status --json
@@ -168,7 +182,7 @@ $placement
 
 # 收到 awaiting_placement 后切回 AutoCAD。看预览，左键放置或按 Esc 取消。
 # 点放完成后单独运行下一行。仅核对本次新增的对象。
-cad-skill-cli plc verify --generated .\输出\PLC点表.dxf --placement-id $placement.placement_id
+cad-skill-cli plc verify --generated $placement.output --placement-id $placement.placement_id
 
 # 已有图纸也可以直接预览。请在上一次点放结束后再执行。
 $placed = cad-skill-cli cad place --input .\输出\KB端子图.dwg | ConvertFrom-Json
