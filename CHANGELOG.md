@@ -11,13 +11,15 @@
 
 | 版本 | 形态 | 核心变更 | Release |
 |---|---|---|---|
-| **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 矩形阵列接点识别、纯 DO 起始模块号、点表预览与核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
+| **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 接点矩形格阵列绘制与识别、纯 DO 起始模块号、点表预览与核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
 | **`cli-v1.1.2`** | Windows x64 EXE / Wheel / Scoop / Skill | 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图） | [cli-v1.1.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
 | **`cli-v1.1.1`** | Windows x64 EXE / Wheel / Scoop / Skill | 交互落图（cad place / place-check）、原生渲染、端子反绘与独立 PLC 域 | [cli-v1.1.1](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
 | **`cli-v1.1.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 原生 AutoCAD COM 活动选区 + Core Console 离线 DWG 双后端 | [cli-v1.1.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) |
 | **`cli-v1.0.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 首个独立白盒 CLI + 内置 AI Skill 分发版 | [cli-v1.0.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.0.0) |
 
 ### `cli-v1.1.9` — 引出接点识别、纯 DO 点表与预览放置
+
+**同版本修订**　绘制引入、引出接点图时，每个状态格都是一个闭合矩形。同一列里连续且大小相同的格子组成阵列。合并格保留原来的跨度，已有图纸保持原样。手动增减阵列行数只会改变格子数量。请同步核对文字、线号和接线。独立 CLI 离线生成 DXF 时使用矩形块行阵列。需要在 AutoCAD 里编辑关联阵列时，请生成 DWG。
 
 **同版本修订**　现在可以读取用矩形阵列绘制的引出接点表。状态格和目标柜框分别绘制、沿边拼接时，程序按实际接线和格线归属提取接点。公共端保留在接点表中，不占用输出地址。
 
@@ -60,11 +62,11 @@
 
 | 文件 | SHA-256 |
 |---|---|
-| `cad_skill_cli-1.1.9-py3-none-any.whl` | `b43a2ea160c468e47aeee7e0c2771c3726a2595f27222bbf85f40e87262c343d` |
-| `cad_skill_cli-1.1.9.tar.gz` | `043de567f927d18b0b54483eb3fd9e8c34b21a89acbb31a03df82fd5ec0a6cc6` |
-| `cad-skill-cli-1.1.9-win-x64.exe` | `8c9db0b6c8752d6ae10ba69c204decf333c46114f57409bb9cb5387d3c083ad4` |
-| `cad-skill-cli.json` | `844de7723754fbc508f22613512762dd0abfc3c8c27e9c0c591b6b25c0f02d1f` |
-| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `bfde775c23d9c570e23cecf7668eb405dd55551a2f0f95ff24debcfbdbfac90c` |
+| `cad_skill_cli-1.1.9-py3-none-any.whl` | `c3f15c890d7d4df6465f4bfae2a28136a27d94fd1d1f8fded5d8015c0d632820` |
+| `cad_skill_cli-1.1.9.tar.gz` | `6f8c5cf094cf886902322269b5f69a4e8b0f00647f59fddcb2e02d36f4e44ada` |
+| `cad-skill-cli-1.1.9-win-x64.exe` | `001659b670e229fc99df9e24f4a6d9e9740c69774c4410abf9adac7c9fadc142` |
+| `cad-skill-cli.json` | `23f684aa8e5f6d33cab7d8c252f41cc80f8fe2fa401a2b0fc45888096e9d5d38` |
+| `CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip` | `6f2ea51fa13c25a903421f8a4d70771aa255ffa1a5450110b50275f8a752a074` |
 
 ### `cli-v1.1.2` — 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图）
 
@@ -109,7 +111,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
-| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.63 | `539a650dfd79bd4a…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.69 | `ec35ecde8b15600d…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
 | **`v1.13.16`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.16-AutoCAD2020-2026-x64.exe` | 47.33 | `967b4b8b032cd830…` | [v1.13.16](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.16) |
 | **`v1.13.15`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.15-AutoCAD2020-2026-x64.exe` | 47.32 | `7084a7190c4332f5…` | [v1.13.15](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.15) |
@@ -139,6 +141,10 @@ SHA-256：
 ### 各版本变更说明与完整 SHA-256
 
 #### `v1.13.24` — 引出接点识别、纯 DO 点表与鼠标预览
+
+**同版本修订**　绘制引入、引出接点图时，每个状态格都是一个闭合矩形。同一列里连续且大小相同的格子组成阵列。合并格保留原来的跨度，已有图纸保持原样。手动增减阵列行数只会改变格子数量。请同步核对文字、线号和接线。在 AutoCAD 中选中连续的状态格，可以编辑关联矩形阵列。
+
+使用插件将分柜引出接点转为控制柜引入接点时，程序先根据目标柜栏确定转换范围。明确去往非控制柜的回路不参与本次转换。目标不清或控制柜回路接线不完整时，请按提示核对原图。普通引出接点导表仍检查所选的接点。
 
 **同版本修订**　现在可以读取用矩形阵列绘制的引出接点表。状态格和目标柜框分别绘制、沿边拼接时，程序按实际接线和格线归属提取接点。公共端保留在接点表中，不占用输出地址。
 
@@ -175,7 +181,7 @@ SHA-256：
 - 控制电缆表按“钢管”合并表头区分电缆长度和钢管长度，导回 Excel 时分别写入对应列。
 - 接点绘制脚本和知识文档不再依赖构建机器的用户目录。显式配置的工具路径仍然优先。
 - 清理了内置 DWG 模板的保存者信息和旧打印设备配置。插入模板时保留目标图纸的页面设置。
-- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（49,944,647 字节）。安装程序未签名。SHA-256 为 `539a650dfd79bd4a33597c24e0884ff11050a68f8a1f296a3b3a1d7d2a66817e`。
+- [下载 CadSkills-1.13.24-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe)（50,008,239 字节）。安装程序未签名。SHA-256 为 `ec35ecde8b15600d0d3fb2ec4b32dbd02baa33467150989ce45f3a6110a49ccc`。
 
 #### `v1.13.17` — 全插件关系化识别升级与按物理端子排分组图面标注
 

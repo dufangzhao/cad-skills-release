@@ -58,7 +58,7 @@ cad-skill-cli contact schematic-reverse --input '.\分柜原理图.dwg' --contro
 
 - `--input` 接受明文 DXF、DWG，与 `--from-active` 互斥。活动读取默认当前选区，显式 `--from-active modelspace` 读取模型空间。原理图反推使用 DXF 或 DWG 几何，MCP 选区应先导成明文 DXF。DWG 读取、DWG 输出和活动图纸快照使用 AutoCAD Core Console。离线 DXF 输入并输出 DXF 可用独立 CLI 完成。
 - `--output` 须为 `.xlsx`，正式执行必填。单柜自动选中，多柜须用 `--controller` 指定回执列出的柜号。`--plan-out` 与 `--dispatch-out` 均为 JSON 路径，分发清单须配合计划输出并会生成侧车。`--rows-per-column` 取当前布局支持的正整数，省略时使用默认容量。不支持的行数会阻断并列出可用值。用 `--overwrite` 显式覆盖符合路径保护的输出。
-- `--draw` 支持 `.dxf` 或 `.dwg`，发布前逐行回读。同组等宽等距的独立状态格横界在离线 DXF 生成块行阵列，在 DWG 生成关联矩形阵列，状态文字保留为独立图元。DXF 与原生旁证一同交付。
+- `--draw` 支持 `.dxf` 或 `.dwg`，发布前逐行回读。每个状态格使用闭合矩形。连续同尺寸的格子在离线 DXF 中组成块行阵列，在 DWG 中组成可编辑的关联矩形阵列。合并格保留原跨度。状态文字仍可逐条编辑。DXF 与原生旁证一同交付。
 - `--place` 必须配合 `--draw`。单写 `--place` 使用粘贴预览。选择交付 DXF 时也用原生 DWG 暂存。`--base-point` 可设置两种模式的基点，`--explode` 用于 `insert`。收到 `awaiting_placement` 后等待同事点放，再把回执的 `placement_id` 传给 `cad place-check --placement-id $placementId --require-placed`。
 - `--dry-run` 只读离线 DXF，执行识别、控制柜选择及输出路径校验，按指定参数计算布局，结果写标准输出。正式执行的识别或业务回读阻断可用 `--evidence-out` 保存取证 JSON，回执给出 `failure_code` 和 `diagnostic_evidence`。
 - 已确认分栏时按左栏逐行照录原文，忽略同一纵向区段右栏各角度的 TEXT 和 MTEXT。`200/5A`、`DC24V` 等左栏原文应保留，右栏的大类标题禁止拼接。缺行时用设备号和图面位置引导补选。[诊断示范](诊断汇报模板.md#原理图状态缺行示范)
