@@ -6,22 +6,24 @@
 
 | 组件 | 作用 | GitHub Release 标签规则 | 当前版本 | 是否需要管理员权限 |
 |---|---|---|---|---|
-| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | 最新非草稿 `cli-v*` | `cli-v1.1.9` | 否 |
-| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、执行硬停点/阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.9` | 否 |
-| **AutoCAD 离线插件**（`CadSkills-*-AutoCAD2020-2026-x64.exe`） | AutoCAD 2020（R23.1）/ 2026（R25.1）顶部「CAD技能」离线菜单（WiX 安装包） | 最新非草稿 `vX.Y.Z`（不含 `cli-` 前缀） | `v1.13.24` | **是（UAC）** |
+| **CAD Skill CLI**（`cad-skill-cli`） | 独立命令行工具（支持活动 AutoCAD COM、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | 最新非草稿 `cli-v*` | `cli-v1.1.10` | 否 |
+| **内置 AI Skill**（`cad-assistant`、`cad-rule-maintainer`） | 指导 AI 客户端调用 CLI、执行硬停点/阻断诊断与维护 Markdown 规则包 | 随 CLI 内置；本仓库 `skills/` 目录同步镜像 | `cli-v1.1.10` | 否 |
+| **AutoCAD 离线插件**（`CadSkills-*-AutoCAD2020-2026-x64.exe`） | AutoCAD 2020（R23.1）/ 2026（R25.1）顶部「CAD技能」离线菜单（WiX 安装包） | 最新非草稿 `vX.Y.Z`（不含 `cli-` 前缀） | `v1.13.25` | **是（UAC）** |
 
 - 仓库 API：`https://api.github.com/repos/dufangzhao/cad-skills-release/releases?per_page=100`
 - CLI 与插件**相互独立**，可单装也可共存。不要把 `cad-skill-cli-*-win-x64.exe`（命令行程序，禁止无参数双击）与 `CadSkills-*-x64.exe`（WiX 图形安装器）混淆。
 
 ---
 
-## 同版本修订核对
+## 版本核对（`v1.13.25` / `cli-v1.1.10`）
+
+插件 `1.13.25` 与 CLI `1.1.10` 修复了多柜大坐标端子图因个别端子排块插入点带极微小浮点 Z 漂移（`~1e-11 mm`）引起的端子漏识别与引出线跨框冲突，统一按 `1e-8 mm` 物理容差并按图纸单位（含精确英制）与块实际 Z 缩放换算，彻底解耦 XY 与 Z 精度；CLI MCP 通道同步无损保留多段线各顶点 Z 坐标并校验实心 `HATCH` 闭合边界。双端同步更新了西门子 `32DO-西门子` 模块图块，补齐第 1 组到第 2 组供电母线连线。安装完成后请核对 `cad-skill-cli --version` 为 `1.1.10` 及插件 `PackageContents.xml` 的 `AppVersion` 为 `1.13.25`。
 
 请用同一份接点表分别生成 DWG 和离线 DXF。核对连续状态格的阵列源是否为一个完整闭合矩形。检查单独格子和合并格子的边界。核对接点图转换时，确认已排除目标明确的非控制柜回路。PLC 点表沿用原有模板。
 
 用闭合矩形阵列组成的接点图副本核对各列的状态、设备号和公共端。纯 DO 点表从第一列左上角开始绘制，西门子与倍福均省去 CPU，倍福同时省去电源模块。可用默认 1P 和 `--do-start-module 10` 试画。起始编号只作用于纯 DO 柜。含 DI 的柜应保留控制器。多柜点放后，向 `plc verify --generated` 传入生成结果中 `output` 指向的清单。
 
-插件 1.13.24 与 CLI 1.1.9 已更新接点识别和报错提示。可用带独立开关电源的接点图副本检查点数。独立供电回路不占 PLC 地址。若框选了多柜接点，逐柜核实点表路径、柜号、点数和首地址。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。版本号和 PLC 模板清单无法单独识别这次更新。
+历史批次（插件 1.13.24 / CLI 1.1.9）已更新接点识别和报错提示。可用带独立开关电源的接点图副本检查点数。独立供电回路不占 PLC 地址。若框选了多柜接点，逐柜核实点表路径、柜号、点数和首地址。安装前核对新文件的 SHA-256。可用不足一个模块的信号表试画。确认空通道保留地址，设备号和状态留空。西门子模块的新增 D101 和 D100 线号应能单独编辑。
 
 ## 执行步骤（Windows x64）
 
@@ -81,8 +83,8 @@
 1. **硬停点 · 禁止强杀 AutoCAD**：
    - 运行 `Get-Process -Name acad, accoreconsole -ErrorAction SilentlyContinue`。
    - 若正在运行：**立即停下**，请用户保存图纸并手动完全退出 AutoCAD 后再继续。**严禁 `Stop-Process` / `taskkill`。**
-2. **同版本重装核对与旧版卸载**：
-   - 若本机已安装同版本号的旧 `1.13.24`（`AppVersion` 为 `1.13.24`，但本次安装包 SHA-256 不同），先备份 `%LOCALAPPDATA%\CadSkills` 下的个人设置，通过 Windows「设置 → 应用 → 已安装的应用」卸载旧的 **CAD Skills**（确认 AutoCAD 已完全退出），再安装修订后的同版本安装包。
+2. **旧版升级与同版本重装核对**：
+   - 从 `1.13.24` 或更早版本升级到 `1.13.25` 时，Windows Installer 会自动完成大升级（先保存图纸并完全退出 AutoCAD）；若本机已安装同版本号的旧包且 SHA-256 不同，先备份 `%LOCALAPPDATA%\CadSkills` 下的个人设置，通过 Windows「设置 → 应用 → 已安装的应用」卸载旧包再重装。
 3. **下载与 SHA-256 校验**：
    - 从最新 `vX.Y.Z` Release 下载 `CadSkills-<ver>-AutoCAD2020-2026-x64.exe` 与 `SHA256.txt` 到 `%USERPROFILE%\Downloads`（或使用 `$env:CAD_SKILL_CLI_WITH_PLUGIN='1'; $env:CAD_SKILL_CLI_PLUGIN_DOWNLOAD_ONLY='1'` 配合 `install.ps1`）。
    - 严格校验 `Get-FileHash -Algorithm SHA256` 与 `SHA256.txt` 一致后，执行 `Unblock-File`。
@@ -101,4 +103,4 @@
 1. **CLI**：运行 `cad-skill-cli --version` 与 `cad-skill-cli status --json`，汇报版本号、命令实际路径、`active_autocad_com`、`autocad_console` 与 `native_dwg_renderer` 探测结果（若 AutoCAD 正在运行可顺便运行 `cad-skill-cli cad active --json`，核对结构化 `state` 与 `hresult`）。
 2. **Skill**：运行 `cad-skill-cli skill list`，确认目标目录下存在 `cad-assistant\SKILL.md`（含 `references\command-recipes.md`，共 5 个文件）与 `cad-rule-maintainer\SKILL.md`（共 2 个文件）；提醒用户如有需要重启 AI 客户端使新 Skill 生效。
 3. **插件**（如本次安装了插件）：确认 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle\PackageContents.xml` 中的 `AppVersion`、`Contents\CadSkills.dll`（2020）和 `Contents\CadSkills.2026.dll`（2026）已就位；提醒用户重启 AutoCAD 打开图纸确认顶部「CAD技能」菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
-   - 如实说明：`v1.13.24` 的 AutoCAD 2020 / 2026 桌面端实机安装与界面交互请以本机实际打开验证为准。
+   - 如实说明：`v1.13.25` 的 AutoCAD 2020 / 2026 桌面端实机安装与界面交互请以本机实际打开验证为准。

@@ -4,11 +4,16 @@
 
 | 组件 | 适用场景 | 当前版本 | 下载 / 位置 |
 |---|---|---|---|
-| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.9`** | [cli-v1.1.9 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
-| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.9`** | 随 CLI 内置 · [`skills/`](skills/) |
-| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.24`** | [v1.13.24 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
+| **CAD Skill CLI** | 命令行与 AI Agent 调用（支持活动 AutoCAD、磁盘 DWG、MCP JSON、DXF、Excel；含关系化识别、通用落图、端子反绘与 PLC 点表） | **`cli-v1.1.10`** | [cli-v1.1.10 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.10) |
+| **内置 AI Skill** | `cad-assistant`（总控排障与硬停点）+ `cad-rule-maintainer`（规则维护） | **`cli-v1.1.10`** | 随 CLI 内置 · [`skills/`](skills/) |
+| **AutoCAD 离线插件** | AutoCAD 2020 / 2026 顶部「CAD技能」纯离线菜单（Windows x64） | **`v1.13.25`** | [v1.13.25 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.25) |
 
 ---
+
+## 本次更新（插件 `v1.13.25` / CLI `cli-v1.1.10`，2026-12-19）
+
+- **多柜端子图浮点 Z 漂移共面识别修复**：修复同时框选多个大坐标柜体时，因个别端子排块插入点带有 AutoCAD 极微小浮点 Z 尾数（约 `1e-11 mm`）导致该柜端子漏识别或相邻柜引出线跨框冲突的问题。插件与 CLI 双端统一采用 `1e-8 mm` 物理共面容差，并按图纸单位（含精确英制 `25.4 mm/in`）和块实际 Z 缩放换算，彻底解耦平面 XY 精度与高度 Z 精度；真实跨平面高差（如 `>= 1e-5 mm`）、跨面引出线竖线/阶梯线以及极大 Z 精度不足继续严格拦截，不放宽 XY 断口。CLI MCP 通道同步无损保留多段线各顶点原始 Z 坐标，并重建与校验实心 `HATCH` 闭合边界。
+- **西门子 32DO 模块连续供电母线**：更新双端内置 `32DO-西门子` 图块，补齐第 1 组到第 2 组供电母线之间的连续连线，四组供电母线全长贯通，原有针脚与文字位置不变。
 
 ## 接点图矩形格阵列
 
@@ -54,14 +59,14 @@ PLC 点表继续使用原来的模块图块和状态栏。
 
 标准倍率下，型号和 32 Digital 说明的中心距为 2.5 mm。字体和字高保持原样。核对本次更新时，请检查下载页的 SHA-256 和新生成的点表。
 
-## 同版本更新方法
+## 升级方法（`v1.13.25` / `cli-v1.1.10`）
 
-- **插件**　保存图纸并退出 AutoCAD。若已安装较早的 1.13.24，先备份设置，通过 Windows「已安装的应用」卸载旧的 CAD Skills，再安装此页的修订包。
-- **单文件 CLI**　重新下载并覆盖旧 EXE。也可以重新运行下方的一键脚本。
-- **uv 安装的 CLI**　下载最新 wheel 并核对文件散列。在该文件夹内运行下列 PowerShell 命令。
+- **插件**　保存图纸并完全退出 AutoCAD，直接运行 [v1.13.25 离线安装包](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.25) 即可从 `1.13.24` 及更早版本自动升级。
+- **单文件 CLI**　重新运行下方的一键脚本，或下载新的 `cad-skill-cli-1.1.10-win-x64.exe` 覆盖旧 EXE。
+- **uv 安装的 CLI**　下载最新 wheel 并核对文件散列，在该文件夹内运行：
 
 ~~~powershell
-uv tool install --python 3.12 --force --reinstall-package cad-skill-cli .\cad_skill_cli-1.1.9-py3-none-any.whl
+uv tool install --python 3.12 --force --reinstall-package cad-skill-cli .\cad_skill_cli-1.1.10-py3-none-any.whl
 ~~~
 
 ## 让 AI 客户端协助安装
@@ -84,7 +89,7 @@ uv tool install --python 3.12 --force --reinstall-package cad-skill-cli .\cad_sk
 
 ## 一、CAD Skill CLI 与 Skill（手动一行安装）
 
-升级前请先备份自行修改过的技能。旧版 CLI 1.1.8 已暂停下载。请使用 1.1.9，它清理了内置图纸的保存者信息和旧打印设备配置，也修复了 Windows PowerShell 5.1 首次安装时因字体警告中断的问题。
+升级前请先备份自行修改过的技能。旧版 CLI 1.1.8 已暂停下载。请使用最新 1.1.10（自 1.1.9 起已清理内置图纸的保存者信息和旧打印设备配置，并修复了 Windows PowerShell 5.1 首次安装时因字体警告中断的问题）。
 
 ### 方式 A：Windows 一键脚本（免 Python / 免 `uv` / 免 Git）
 
@@ -110,7 +115,7 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
   $env:CAD_SKILL_CLI_SKILL_TARGET="$env:USERPROFILE\.config\magpie\library\skills"; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
 
   # 复用本地已下载的单文件 EXE（免重复下载）：
-  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.9-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
+  $env:CAD_SKILL_CLI_LOCAL_EXE='.\cad-skill-cli-1.1.10-win-x64.exe'; irm https://raw.githubusercontent.com/dufangzhao/cad-skills-release/main/install.ps1 | iex
   ```
 
 ### 方式 B：已装 `uv` 或 `Scoop`（下载更快）
@@ -119,28 +124,28 @@ $env:CAD_SKILL_CLI_WITH_PLUGIN='1'; irm https://raw.githubusercontent.com/dufang
 
 ```powershell
 # uv（推荐，包体约 1 MB；升级加 --force）：
-uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/cad_skill_cli-1.1.9-py3-none-any.whl
+uv tool install --python 3.12 https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.10/cad_skill_cli-1.1.10-py3-none-any.whl
 cad-skill-cli skill install --client codex --overwrite    # 或 claude / agents / --target <你的skills目录>
 
 # Scoop（免 Python）：
-scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/cad-skill-cli.json
+scoop install https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.10/cad-skill-cli.json
 cad-skill-cli skill install --client codex --overwrite
 ```
 
 ### 方式 C：离线手动下载
 
-从 [cli-v1.1.9 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) 下载：
+从 [cli-v1.1.10 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.10) 下载：
 
-- [Windows 便携包，含 CLI 和两项 Magpie 技能](https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.9/CadSkillCLI-1.1.9-Magpie-Skills-win-x64.zip)。完整解压后打开 `CLI-1.1.9/使用说明.txt`。命令行程序未签名，请先核对 `SHA256SUMS.txt`。
-- **单文件 EXE**（`cad-skill-cli-1.1.9-win-x64.exe`）：
+- [Windows 便携包，含 CLI 和两项 Magpie 技能](https://github.com/dufangzhao/cad-skills-release/releases/download/cli-v1.1.10/CadSkillCLI-1.1.10-Magpie-Skills-win-x64.zip)。完整解压后打开 `CLI-1.1.10/使用说明.txt`。命令行程序未签名，请先核对 `SHA256SUMS.txt`。
+- **单文件 EXE**（`cad-skill-cli-1.1.10-win-x64.exe`）：
   > **注意**：这是**命令行可执行程序，不是双击安装向导**。请勿直接双击（不带参数运行会输出 `the following arguments are required: domain`）。请在 PowerShell 中带参数运行，或通过上方 `install.ps1` 自动配置全局命令。
   ```powershell
-  .\cad-skill-cli-1.1.9-win-x64.exe --help
-  .\cad-skill-cli-1.1.9-win-x64.exe status --json
+  .\cad-skill-cli-1.1.10-win-x64.exe --help
+  .\cad-skill-cli-1.1.10-win-x64.exe status --json
   ```
-- **Wheel**（`cad_skill_cli-1.1.9-py3-none-any.whl`，需 Python 3.12+）：
+- **Wheel**（`cad_skill_cli-1.1.10-py3-none-any.whl`，需 Python 3.12+）：
   ```powershell
-  uv tool install .\cad_skill_cli-1.1.9-py3-none-any.whl
+  uv tool install .\cad_skill_cli-1.1.10-py3-none-any.whl
   cad-skill-cli skill install --client codex --overwrite
   ```
 
@@ -150,14 +155,14 @@ cad-skill-cli skill install --client codex --overwrite
 
 同一离线 EXE 内含 **AutoCAD 2020（R23.1）** 与 **AutoCAD 2026（R25.1）** 两套宿主组件与共享离线引擎，无需额外配置 Python。
 
-> [下载 1.13.24 离线安装包](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/CadSkills-1.13.24-AutoCAD2020-2026-x64.exe) · [SHA256.txt](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.24/SHA256.txt)
+> [下载 1.13.25 离线安装包](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.25/CadSkills-1.13.25-AutoCAD2020-2026-x64.exe) · [SHA256.txt](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.25/SHA256.txt)
 >
-> 安装程序未签名。两版组件均已编译。AutoCAD 2020 已通过隔离保存和重开测试。AutoCAD 2026 原生运行与两版桌面交互待现场验证。
+> 安装程序未签名。两版组件均已编译并通过冻结引擎重放与包内校验。AutoCAD 2026 原生运行与两版桌面交互待现场验证。
 
 ### 安装与升级
 
-1. 保存当前图纸并**完全退出 AutoCAD**。若要重装同版本的插件，请先按上文的[同版本更新方法](#同版本更新方法)备份设置并卸载旧包。
-2. 从 [v1.13.24 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) 下载并**双击** `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
+1. 保存当前图纸并**完全退出 AutoCAD**。
+2. 从 [v1.13.25 Release](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.25) 下载并**双击** `CadSkills-1.13.25-AutoCAD2020-2026-x64.exe`，按 Windows 提示授予管理员权限（安装或自动升级至 `C:\Program Files\Autodesk\ApplicationPlugins\CadSkills.bundle`）。
 3. 重新启动 AutoCAD 并打开图纸，顶部菜单栏自动显示 **CAD技能** 菜单（排障日志：`%LOCALAPPDATA%\CadSkills\startup.log`）。
 
 ### 常用菜单入口
@@ -213,9 +218,9 @@ cad-skill-cli rule init --target .\项目\.cadskills-rules --scope project
 
 ## 四、历史版本归档与更新记录
 
-- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.24` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.9` 至 `cli-v1.0.0`）的完整变更说明。
+- **完整更新记录与 SHA-256 校验总表**：见 [**CHANGELOG.md**](CHANGELOG.md)，包含 AutoCAD 离线插件（`v1.13.25` 回溯至 `v1.10.2` 及早期 `1.9.x` 演进）与 CAD Skill CLI（`cli-v1.1.10` 至 `cli-v1.0.0`）的完整变更说明。
 - **所有历史安装包下载**：见 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)：
-  - `v1.13.24` 和 `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
+  - `v1.13.25`、`v1.13.24` 和 `v1.13.10`–`v1.13.17`：Windows x64 双版本离线 EXE（AutoCAD 2020 + 2026）与 `SHA256.txt`。
   - `v1.11.3`–`v1.13.9`：AutoCAD 2020 历史 MSI 分发 ZIP（含 `CadSkills-*-x64.msi`、`SHA256.txt`、安装与本版说明）。
   - `v1.10.2`、`v1.11.2`：早期 AutoCAD 2020 离线 Bundle ZIP。
-  - `cli-v1.0.0`–`cli-v1.1.9`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。
+  - `cli-v1.0.0`–`cli-v1.1.10`：独立 CLI 单文件 EXE、Wheel、Scoop 清单与 `SHA256SUMS.txt`。
