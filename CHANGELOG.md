@@ -2,8 +2,8 @@
 
 本文件汇总 **CAD Skill CLI（含内置 AI Skill）** 与 **AutoCAD 离线插件** 的完整版本演进与历史归档校验清单。所有已归档安装包均托管于本仓库 [GitHub Releases](https://github.com/dufangzhao/cad-skills-release/releases)。
 
-- **当前最新 CLI + Skill**：[`cli-v1.1.10`](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.10)
-- **当前最新 AutoCAD 离线插件**：[`v1.13.25`](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.25)
+- **当前最新 CLI + Skill**：[`cli-v1.1.11`](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.11)
+- **当前最新 AutoCAD 离线插件**：[`v1.13.26`](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.26)
 
 ---
 
@@ -11,12 +11,26 @@
 
 | 版本 | 形态 | 核心变更 | Release |
 |---|---|---|---|
+| **`cli-v1.1.11`** | Windows x64 EXE / Wheel / Scoop / Skill | 端子图左侧出头公共母线兼容、MCP `measured_fields` / 关联 DXF 校验强化、四通道一致 | [cli-v1.1.11](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.11) |
 | **`cli-v1.1.10`** | Windows x64 EXE / Wheel / Scoop / Skill | 多柜端子浮点 Z 漂移共面精度（DXF/MCP 统一）、西门子 32DO 连续母线 | [cli-v1.1.10](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.10) |
 | **`cli-v1.1.9`** | Windows x64 EXE / Wheel / Scoop / Skill | 接点矩形格阵列绘制与识别、纯 DO 起始模块号、点表预览与核对 | [cli-v1.1.9](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.9) |
 | **`cli-v1.1.2`** | Windows x64 EXE / Wheel / Scoop / Skill | 全链路关系化识别对齐（端子 / 电缆 / 接点 / PLC / 跨表审图） | [cli-v1.1.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.2) |
 | **`cli-v1.1.1`** | Windows x64 EXE / Wheel / Scoop / Skill | 交互落图（cad place / place-check）、原生渲染、端子反绘与独立 PLC 域 | [cli-v1.1.1](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.1) |
 | **`cli-v1.1.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 原生 AutoCAD COM 活动选区 + Core Console 离线 DWG 双后端 | [cli-v1.1.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.1.0) |
 | **`cli-v1.0.0`** | Windows x64 EXE / Wheel / Scoop / Skill | 首个独立白盒 CLI + 内置 AI Skill 分发版 | [cli-v1.0.0](https://github.com/dufangzhao/cad-skills-release/releases/tag/cli-v1.0.0) |
+
+### `cli-v1.1.11` — 端子图左侧出头公共母线兼容与 MCP 校验强化（2026-12-26）
+
+- **端子图左侧出头公共母线兼容（如 `17D.1PZ` / `17D.2PZ`）**：支持端子排左侧竖向公共母线向上、向下或双向伸出并指向排外共面可见标识的通用拓扑识别与短接分组（支持单/多线共用标识、`TEXT`/`MTEXT` 换行旋转、缩放、镜像、英制单位及浮点 Z 微漂移，不硬编码特定柜号或后缀）。残缺接线与异常排处理遵循既定契约：单独读取断臂 DXF 时退出 `3`、移除受影响短接组并将对应端子标为待确认；关联 DXF 与 MCP 快照不一致时退出 `2` 并停止写出 Excel；缺柜号异常排被跳过后其连线和标识不误归给相邻排。
+- **MCP 通道与选区哈希强化**：精简 MCP 快照自动补读关联 DXF 的实心圆点与文字排版几何，四通道业务工作表逐格一致；严格校验 `measured_fields` 占位坐标（覆盖 `TEXT`/`ATTRIB`/`ATTDEF`/`MTEXT`）；关联 DXF 多段线闭合态、圆、圆弧或图纸单位变化时自动使旧 `--override` 失效；统一 `probe inspect`/`nearby` 与端子/电缆/接点/PLC 全命令的 `source_sha256` 口径。
+
+| 文件 | SHA-256 |
+|---|---|
+| `cad_skill_cli-1.1.11-py3-none-any.whl` | `87903ef39024435648240de1dcadc349e3c32f91a09062175da591ce6551858c` |
+| `cad_skill_cli-1.1.11.tar.gz` | `bfb461a2468a3eae845157f61e47d731e73f70dc108c44b9ce9de654428fa6a6` |
+| `cad-skill-cli-1.1.11-win-x64.exe` | `856b50381877c10683a3b6957581ca0240249864757029ae95d414e572fec2a9` |
+| `cad-skill-cli.json` | `f26c362f2667e59e98076cf8378a0bbf19e7be06bd171cba5dd15a70f881f9f5` |
+| `CadSkillCLI-1.1.11-Magpie-Skills-win-x64.zip` | `422a671fc0f713dddd0f287522eda352acda523768d48167db776b525f1ee78a` |
 
 ### `cli-v1.1.10` — 多柜端子共面精度与西门子 32DO 连续母线（2026-12-19）
 
@@ -126,6 +140,7 @@ SHA-256：
 
 | 版本 | 适用版本 | 交付形态 | 主产物文件 | 大小（MB） | SHA-256（前 16 位） | Release |
 |---|---|---|---|---:|---|---|
+| **`v1.13.26`** | AutoCAD 2020 / 2026 | Windows x64 双版本离线 EXE | `CadSkills-1.13.26-AutoCAD2020-2026-x64.exe` | 47.70 | `7b50c642a2c655be…` | [v1.13.26](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.26) |
 | **`v1.13.25`** | AutoCAD 2020 / 2026 | Windows x64 双版本离线 EXE | `CadSkills-1.13.25-AutoCAD2020-2026-x64.exe` | 47.70 | `9aa4bcffbb405a74…` | [v1.13.25](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.25) |
 | **`v1.13.24`** | AutoCAD 2020 / 2026 | Windows x64 离线 EXE | `CadSkills-1.13.24-AutoCAD2020-2026-x64.exe` | 47.69 | `ec35ecde8b15600d…` | [v1.13.24](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.24) |
 | **`v1.13.17`** | AutoCAD 2020 / 2026 | 双版本离线 EXE（AutoCAD 2020 + 2026） | `CadSkills-1.13.17-AutoCAD2020-2026-x64.exe` | 47.42 | `f2185b70cb51850f…` | [v1.13.17](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.13.17) |
@@ -155,6 +170,13 @@ SHA-256：
 | **`v1.10.2`** | AutoCAD 2020 | AutoCAD 2020 离线 Bundle ZIP | `cad-skills-1.10.2-autocad2020.zip` | 39.55 | `0bb6e42c172fa955…` | [v1.10.2](https://github.com/dufangzhao/cad-skills-release/releases/tag/v1.10.2) |
 
 ### 各版本变更说明与完整 SHA-256
+
+#### `v1.13.26` — 端子图左侧出头公共母线兼容（2026-12-26）
+
+- 兼容端子排左侧竖向公共母线向上、向下或双向伸出并指向排外共面可见标识的通用拓扑识别与短接分组（如 `17D.1PZ` / `17D.2PZ` 多线共用标识，支持 `TEXT`/`MTEXT` 换行与旋转、缩放/镜像/英制与浮点 Z 微漂移，不硬编码特定柜号或后缀）。
+- 严格保留残缺断臂、孤立红点、裸出头、跨面/隔断线与跨排共享报错拦截，以及缺柜号异常排跳过防误归属；无桥接与传统闭合桥接不触发文字包围盒计算，性能无回退。
+- 两套宿主组件（AutoCAD 2020 R23.1 / AutoCAD 2026 R25.1）版本升级至 `1.13.26.0`，支持从 `1.13.25` 及更早版本自动升级。
+- [下载 CadSkills-1.13.26-AutoCAD2020-2026-x64.exe](https://github.com/dufangzhao/cad-skills-release/releases/download/v1.13.26/CadSkills-1.13.26-AutoCAD2020-2026-x64.exe)（50,020,367 字节）。安装程序未签名。SHA-256 为 `7b50c642a2c655bea1f9b39c1fbed588d974d30ba08dd585404f5f374ae91649`。
 
 #### `v1.13.25` — 多柜端子共面精度与西门子 32DO 连续母线（2026-12-19）
 
